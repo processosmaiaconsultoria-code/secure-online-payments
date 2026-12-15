@@ -181,6 +181,41 @@ function Header({ cartCount, onOpenCart }: { cartCount: number; onOpenCart: () =
 }
 
 function Hero() {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const heroSlides = [
+    {
+      src: heroAsset.url,
+      alt: "Casal dançando em um salão iluminado",
+      objectPosition: "object-center",
+    },
+    {
+      src: "/images/tango-hero.jpg",
+      alt: "Casal dançando tango na Escola de Dança Augusto Bogo",
+      objectPosition: "object-top",
+    },
+    {
+      src: "/images/casal-hero-2.jpg",
+      alt: "Casal dançando em apresentação da Escola de Dança Augusto Bogo",
+      objectPosition: "object-top",
+    },
+    {
+      src: "/images/casal-hero-3.jpg",
+      alt: "Casal dançando sertanejo na Escola de Dança Augusto Bogo",
+      objectPosition: "object-top",
+    },
+  ];
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 4500);
+
+    return () => window.clearInterval(timer);
+  }, [heroSlides.length]);
+
   return (
     <>
       <section id="inicio" className="overflow-hidden bg-surface text-foreground">
@@ -211,22 +246,46 @@ function Hero() {
           </div>
           <figure className="hero-image-enter relative mx-auto w-full max-w-xl">
             <div className="relative aspect-[5/6] overflow-hidden rounded-2xl border border-border">
-              <img
-                src={heroAsset.url}
-                alt="Casal dançando em um salão iluminado"
-                fetchPriority="high"
-                width={1024}
-                height={1536}
-                className="size-full object-cover object-center"
-              />
+              {heroSlides.map((slide, index) => (
+                <img
+                  key={slide.src}
+                  src={slide.src}
+                  alt={slide.alt}
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  width={1024}
+                  height={1536}
+                  className={cn(
+                    "absolute inset-0 size-full object-cover transition-opacity duration-1000 ease-in-out",
+                    slide.objectPosition,
+                    activeSlide === index ? "opacity-100" : "opacity-0",
+                  )}
+                />
+              ))}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
               />
             </div>
             <figcaption className="mt-5 flex items-center justify-between gap-5 border-b border-border pb-5">
               <p className="text-sm text-muted-foreground">Um novo ritmo. Uma boa lembrança.</p>
-              <span className="shrink-0 text-xs font-semibold text-foreground">4 OU 8 ENCONTROS</span>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5" aria-label="Alternar foto inicial">
+                  {heroSlides.map((slide, index) => (
+                    <button
+                      key={slide.src}
+                      type="button"
+                      aria-label={`Mostrar foto ${index + 1}`}
+                      aria-pressed={activeSlide === index}
+                      onClick={() => setActiveSlide(index)}
+                      className={cn(
+                        "h-1.5 cursor-pointer rounded-full transition-all",
+                        activeSlide === index ? "w-5 bg-ink" : "w-1.5 bg-ink/25 hover:bg-ink/50",
+                      )}
+                    />
+                  ))}
+                </div>
+                <span className="shrink-0 text-xs font-semibold text-foreground">4 OU 8 ENCONTROS</span>
+              </div>
             </figcaption>
           </figure>
         </div>
