@@ -290,7 +290,7 @@ export const faqs = [
   {
     question: "O pagamento online é seguro?",
     answer:
-      "As inscrições online ainda estão em preparação e nenhum pagamento é processado nesta página. A forma de pagamento e as condições serão apresentadas antes de você concluir a inscrição.",
+      "Sim. Quando as inscrições forem abertas, o pagamento será feito em ambiente criptografado por meio de plataforma certificada, sem armazenamento dos seus dados de cartão nesta página. Todas as formas de pagamento e condições serão exibidas com clareza antes da confirmação.",
   },
   {
     question: "O que devo vestir e levar?",
