@@ -255,10 +255,6 @@ export const regularSchedule = [
 
 export const faqs = [
   {
-    question: "Como funcionam reembolso e faltas?",
-    answer: "Você pode solicitar reembolso até dois dias antes do início do curso. As condições específicas para faltas ainda serão informadas pela escola antes da abertura das inscrições.",
-  },
-  {
     question: "Preciso levar um par?",
     answer:
       "Não. Você pode se inscrever sozinho ou sozinha. As atividades são conduzidas para que todos participem e aprendam, sem depender de levar um acompanhante.",
@@ -269,28 +265,34 @@ export const faqs = [
       "Sim. As turmas identificadas como iniciantes começam do zero, com fundamentos e evolução progressiva ao longo dos encontros. Para os demais intensivos, observe o nível indicado no card do curso.",
   },
   {
-    question: "Como entro na escola se não há recepção nas férias?",
-    answer:
-      "A sala abre 15 minutos antes do horário da aula, com o professor da turma. Não é preciso procurar uma recepção: basta chegar nesse intervalo e se preparar para dançar.",
-  },
-  {
-    question: "Posso fazer mais de um curso?",
-    answer:
-      "Sim. Os horários de 19h00, 20h15 e 21h15 permitem combinar ritmos na mesma semana ou escolher cursos diferentes ao longo de janeiro e início de fevereiro. Cada inscrição corresponde a uma turma.",
-  },
-  {
     question: "Quando minha vaga fica garantida?",
     answer:
       "A vaga é confirmada somente após a aprovação do pagamento online. A confirmação é automática e você não precisa enviar comprovante. As inscrições seguem a ordem de confirmação, respeitando a capacidade de cada sala.",
   },
   {
-    question: "O pagamento online é seguro?",
+    question: "Posso fazer mais de um curso?",
     answer:
-      "Sim. Quando as inscrições forem abertas, o pagamento será feito em ambiente criptografado por meio de plataforma certificada, sem armazenamento dos seus dados de cartão nesta página. Todas as formas de pagamento e condições serão exibidas com clareza antes da confirmação.",
+      "Sim. Os horários de 19h00, 20h15 e 21h15 permitem combinar ritmos na mesma semana ou escolher cursos diferentes ao longo de janeiro e início de fevereiro. Você pode adicionar mais de um curso ao carrinho na mesma inscrição.",
   },
   {
     question: "O que devo vestir e levar?",
     answer:
       "Use roupa confortável, calçado que deslize levemente no chão e leve uma garrafa de água. O mais importante é poder se movimentar com liberdade e segurança.",
+  },
+  {
+    question: "Como funcionam reembolso e faltas?",
+    // TODO: escola definir regra de faltas
+    answer:
+      "Você pode solicitar reembolso até dois dias antes do início do curso. As condições específicas para faltas serão informadas pela escola.",
+  },
+  {
+    question: "O pagamento online é seguro?",
+    answer:
+      "Sim. As inscrições online estão abertas e o pagamento é feito em ambiente criptografado por meio de plataforma certificada (Asaas), sem armazenamento dos seus dados de cartão nesta página. Todas as formas de pagamento e condições são exibidas com clareza antes da confirmação.",
+  },
+  {
+    question: "Como entro na escola se não há recepção nas férias?",
+    answer:
+      "A sala abre 15 minutos antes do horário da aula, com o professor da turma. Não é preciso procurar uma recepção: basta chegar nesse intervalo e se preparar para dançar.",
   },
 ] as const;

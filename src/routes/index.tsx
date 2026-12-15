@@ -12,6 +12,7 @@ import {
   CreditCard,
   MapPin,
   Menu,
+  MessageCircle,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -19,11 +20,14 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { useEditorialMotion } from "@/hooks/use-editorial-motion";
 
 import heroAsset from "@/assets/bogo-dance-hero.png.asset.json";
 import logoAsset from "@/assets/bogo-logo.png.asset.json";
 import { CartCheckoutDialog } from "@/components/CartCheckoutDialog";
+import { SHOW_TESTIMONIALS, Testimonials } from "@/components/Testimonials";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Button } from "@/components/ui/button";
 import {
   calendarWeeks,
@@ -43,6 +47,7 @@ import {
   updateCartItemSize,
   type CartItem,
 } from "@/lib/cart";
+import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -179,107 +184,83 @@ function Header({ cartCount, onOpenCart }: { cartCount: number; onOpenCart: () =
 }
 
 function Hero() {
-  const [activeSlide, setActiveSlide] = useState(0);
-  const heroSlides = [
-    {
-      src: heroAsset.url,
-      alt: "Casal dançando em um salão iluminado",
-      objectPosition: "object-center",
-    },
-    {
-      src: "/images/tango-hero.jpg",
-      alt: "Casal dançando tango na Escola de Dança Augusto Bogo",
-      objectPosition: "object-top",
-    },
-    {
-      src: "/images/casal-hero-2.jpg",
-      alt: "Casal dançando em apresentação da Escola de Dança Augusto Bogo",
-      objectPosition: "object-top",
-    },
-    {
-      src: "/images/casal-hero-3.jpg",
-      alt: "Casal dançando sertanejo na Escola de Dança Augusto Bogo",
-      objectPosition: "object-top",
-    },
-  ];
-
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) return;
-
-    const timer = window.setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 4500);
-
-    return () => window.clearInterval(timer);
-  }, [heroSlides.length]);
-
   return (
-    <section id="inicio" className="overflow-hidden bg-surface text-ink">
-      <div className="page-shell grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20 lg:py-20">
-        <div className="min-w-0">
-          <div className="hero-enter flex items-center gap-3">
-            <span className="h-px w-9 bg-ink/40" />
-            <p className="eyebrow text-muted-foreground">CURSOS DE FÉRIAS 2027 · LONDRINA/PR</p>
+    <>
+      <section id="inicio" className="overflow-hidden bg-surface text-foreground">
+        <div className="page-shell grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20 lg:py-20">
+          <div className="min-w-0">
+            <div className="hero-enter flex items-center gap-3">
+              <span className="h-px w-9 bg-primary/60" />
+              <p className="eyebrow text-muted-foreground">CURSOS DE FÉRIAS 2027 · LONDRINA/PR</p>
+            </div>
+            <h1 className="hero-enter hero-delay-1 hero-title mt-7">
+              Neste verão,<br />a pista também<br />é seu lugar.
+            </h1>
+            <p className="hero-enter hero-delay-2 mt-7 max-w-lg text-base leading-8 text-muted-foreground sm:text-lg">
+              Descubra o prazer de dançar na Augusto Bogo. Cursos de quatro ou oito encontros para começar ou explorar um novo ritmo — sem precisar de par ou experiência nas turmas iniciantes.
+            </p>
+            <p className="hero-enter hero-delay-2 mt-5 flex items-center gap-2 text-sm font-semibold text-foreground">
+              <CalendarDays className="size-4 text-primary" />
+              11 de janeiro a 04 de fevereiro de 2027
+            </p>
+            <div className="hero-enter hero-delay-3 mt-8 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="min-h-12">
+                <a href="#cursos">
+                  Escolher meu curso
+                  <ArrowDown className="size-4" />
+                </a>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="min-h-12">
+                <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">
+                  <MessageCircle className="size-4" />
+                  Tirar dúvidas no WhatsApp
+                </a>
+              </Button>
+            </div>
           </div>
-          <h1 className="hero-enter hero-delay-1 hero-title mt-7">
-            Neste verão,<br />a pista também<br />é seu lugar.
-          </h1>
-          <p className="hero-enter hero-delay-2 mt-7 max-w-lg text-base leading-8 text-muted-foreground sm:text-lg">
-            Descubra o prazer de dançar na Augusto Bogo. Cursos de quatro ou oito encontros para começar ou explorar um novo ritmo — sem precisar de par ou experiência nas turmas iniciantes.
-          </p>
-          <p className="hero-enter hero-delay-2 mt-5 flex items-center gap-2 text-sm font-semibold"><CalendarDays className="size-4" />11 de janeiro a 04 de fevereiro de 2027</p>
-          <div className="hero-enter hero-delay-3 mt-8">
-            <Button asChild size="lg"><a href="#cursos">Escolher meu curso<ArrowDown className="size-4" /></a></Button>
-          </div>
-          <div className="hero-enter hero-delay-3 mt-8 flex flex-wrap gap-x-5 gap-y-3 border-t border-ink/10 pt-6 text-xs text-muted-foreground">
-            {["Inscrição online", "Não precisa de par", "Vagas por ordem de pagamento"].map((item) => (
-              <span key={item} className="flex items-center gap-2"><Check className="size-3.5 text-ink" />{item}</span>
-            ))}
-          </div>
-        </div>
-        <figure className="hero-image-enter relative mx-auto w-full max-w-xl">
-          <div className="relative aspect-[5/6] overflow-hidden rounded-sm">
-            {heroSlides.map((slide, index) => (
+          <figure className="hero-image-enter relative mx-auto w-full max-w-xl">
+            <div className="relative aspect-[5/6] overflow-hidden rounded-2xl border border-border">
               <img
-                key={slide.src}
-                src={slide.src}
-                alt={slide.alt}
-                fetchPriority={index === 0 ? "high" : "auto"}
+                src={heroAsset.url}
+                alt="Casal dançando em um salão iluminado"
+                fetchPriority="high"
                 width={1024}
                 height={1536}
-                className={cn(
-                  "absolute inset-0 size-full object-cover transition-opacity duration-1000 ease-in-out",
-                  slide.objectPosition,
-                  activeSlide === index ? "opacity-100" : "opacity-0",
-                )}
+                className="size-full object-cover object-center"
               />
-            ))}
-          </div>
-          <figcaption className="mt-5 flex items-center justify-between gap-5 border-b border-ink/10 pb-5">
-            <p className="text-sm text-muted-foreground">Um novo ritmo. Uma boa lembrança.</p>
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1.5" aria-label="Alternar foto inicial">
-                {heroSlides.map((slide, index) => (
-                  <button
-                    key={slide.src}
-                    type="button"
-                    aria-label={`Mostrar foto ${index + 1}`}
-                    aria-pressed={activeSlide === index}
-                    onClick={() => setActiveSlide(index)}
-                    className={cn(
-                      "h-1.5 cursor-pointer rounded-full transition-all",
-                      activeSlide === index ? "w-5 bg-ink" : "w-1.5 bg-ink/25 hover:bg-ink/50",
-                    )}
-                  />
-                ))}
-              </div>
-              <span className="shrink-0 text-xs font-semibold text-ink">4 OU 8 ENCONTROS</span>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"
+              />
             </div>
-          </figcaption>
-        </figure>
+            <figcaption className="mt-5 flex items-center justify-between gap-5 border-b border-border pb-5">
+              <p className="text-sm text-muted-foreground">Um novo ritmo. Uma boa lembrança.</p>
+              <span className="shrink-0 text-xs font-semibold text-foreground">4 OU 8 ENCONTROS</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <div className="border-y border-border bg-card">
+        <div className="page-shell grid gap-4 py-5 sm:grid-cols-3">
+          {[
+            { icon: CreditCard, label: "Inscrição online", sub: "Pix, cartão ou boleto" },
+            { icon: Users, label: "Não precisa de par", sub: "Inscrição individual ou casal" },
+            { icon: ShieldCheck, label: "Vagas por ordem de pagamento", sub: "Confirmação automática" },
+          ].map((item) => (
+            <div key={item.label} className="flex items-center gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface text-primary">
+                <item.icon className="size-4" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-foreground">{item.label}</p>
+                <p className="text-xs text-muted-foreground">{item.sub}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
-    </section>
+    </>
   );
 }
 
@@ -335,59 +316,79 @@ function CourseCard({
   onAddToCart: (course: Course) => void;
   onOpenCart: () => void;
 }) {
+  const coupleSavings = course.price * 2 - course.couplePrice;
+  const pricePerClass = course.meetings === 8 ? course.price / course.meetings : null;
+  const levelLabel =
+    course.level === "Iniciante"
+      ? "Para quem está começando"
+      : course.level === "Intensivo aberto"
+        ? "Todos os níveis"
+        : course.level;
+
   return (
     <article
       onMouseMove={(e) => applyEditorialTilt(e, 2.5)}
       onMouseLeave={resetEditorialTilt}
-      className="course-card group flex h-full flex-col overflow-hidden rounded-xl border border-[#E6E1D6] bg-card"
+      className="course-card group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
     >
-      <div className="flex items-center justify-between bg-course px-6 py-4 text-course-foreground">
-        <span className="text-xs font-semibold tracking-[0.06em]">{course.weekLabel}</span>
-        <span className="flex items-center gap-1.5 text-xs font-semibold">
-          <span className="size-1.5 rounded-full bg-primary" />
-          Inscrições abertas
-        </span>
+      <div className="bg-gradient-to-br from-course to-course-strong px-6 py-5 text-course-foreground">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold tracking-[0.06em] opacity-90">{course.weekLabel}</span>
+          <span className="flex items-center gap-1.5 text-xs font-semibold">
+            <span className="size-1.5 rounded-full bg-primary" />
+            Inscrições abertas
+          </span>
+        </div>
+        <p className="mt-2 font-display text-lg font-normal leading-snug">{course.shortTitle}</p>
       </div>
-      <div className="flex flex-1 flex-col p-6 sm:p-7">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-sm font-medium text-course">{course.level}</p>
-            <h3 className="mt-2 text-2xl font-semibold leading-tight text-ink">{course.title}</h3>
-          </div>
+      <div className="flex flex-1 flex-col p-6 sm:p-8">
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-primary uppercase">{levelLabel}</p>
+          <h3 className="mt-2 text-2xl font-semibold leading-tight text-foreground">{course.title}</h3>
         </div>
         <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{course.description}</p>
-        <div className="mt-6 grid grid-cols-1 gap-4 border-y border-ink/10 py-5 min-[380px]:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-4 border-y border-border py-5 min-[380px]:grid-cols-2">
           <div className="flex gap-2.5">
-            <CalendarDays className="mt-0.5 size-4 shrink-0 text-course" />
+            <CalendarDays className="mt-0.5 size-4 shrink-0 text-primary" />
             <div className="min-w-0">
               <p className="text-sm font-bold">{course.dates}</p>
               <p className="mt-1 text-xs text-muted-foreground">Segunda a quinta</p>
             </div>
           </div>
           <div className="flex gap-2.5">
-            <Clock3 className="mt-0.5 size-4 shrink-0 text-course" />
+            <Clock3 className="mt-0.5 size-4 shrink-0 text-primary" />
             <div className="min-w-0">
               <p className="text-sm font-bold">{course.time}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{course.meetings} encontros</p>
+              <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                <Sparkles className="size-3 text-primary" />
+                {course.meetings} encontros
+              </p>
             </div>
           </div>
         </div>
-        <div className="mt-5 flex items-start gap-2 text-xs font-semibold leading-5 text-muted-foreground">
-          <Users className="mt-0.5 size-4 shrink-0 text-course" />
-          <span>Turma de até {courseCapacity} alunos · Vagas limitadas (reserva por confirmação de pagamento)</span>
-        </div>
-        <div className="mt-5 rounded-sm bg-surface p-3.5">
-          <p className="text-xl font-semibold text-ink">
-            {formatCurrency(course.price)}{" "}
-            <span className="text-xs font-normal text-muted-foreground">· individual</span>
-          </p>
-          <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
-            Pacote Casal / Dupla (2 pessoas):{" "}
-            <strong className="font-semibold text-ink">{formatCurrency(course.couplePrice)}</strong>{" "}
-            <span className="text-xs text-course font-semibold">
-              ({formatCurrency(course.couplePrice / 2)}/pessoa)
+        <div className="mt-6 rounded-xl bg-surface p-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-2xl font-bold text-foreground">
+              {formatCurrency(course.price)}{" "}
+              <span className="text-xs font-normal text-muted-foreground">· individual</span>
+            </p>
+            {pricePerClass !== null && (
+              <span className="text-xs text-muted-foreground">
+                ≈ {formatCurrency(pricePerClass)} por aula
+              </span>
+            )}
+          </div>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <span>
+              Casal (2 pessoas):{" "}
+              <strong className="font-semibold text-foreground">{formatCurrency(course.couplePrice)}</strong>
             </span>
-          </p>
+            {coupleSavings > 0 && (
+              <span className="inline-flex items-center rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                Casal economiza {formatCurrency(coupleSavings)}
+              </span>
+            )}
+          </div>
         </div>
         {inCart ? (
           <Button
@@ -402,7 +403,7 @@ function CourseCard({
         ) : (
           <Button variant="dark" className="mt-6 min-h-11 w-full" onClick={() => onAddToCart(course)}>
             <ShoppingBag className="size-4" />
-            Adicionar ao carrinho
+            Garantir minha vaga
           </Button>
         )}
       </div>
@@ -480,17 +481,45 @@ function Courses({
             </button>
           ))}
         </div>
-        <div className="mt-8 flex flex-wrap items-center gap-2" aria-label="Filtrar cursos por objetivo">
-          <span className="mr-2 text-xs font-bold text-muted-foreground">O QUE VOCÊ BUSCA?</span>
-          {courseGoals.map((goal) => (
-            <button key={goal.value} type="button" aria-pressed={activeGoal === goal.value}
-              onClick={() => void navigate({ search: (previous) => ({ ...previous, objetivo: goal.value === "todos" ? undefined : goal.value }), resetScroll: false })}
-              className={cn("goal-filter min-h-11 cursor-pointer rounded-sm border px-4 text-sm font-medium", activeGoal === goal.value ? "border-course bg-course text-course-foreground" : "border-ink/15 bg-card text-muted-foreground hover:border-course hover:text-course")}>
+        <div className="mt-8 flex flex-wrap items-center gap-2" aria-label="Filtrar cursos por nível">
+          <span className="mr-2 text-xs font-bold text-muted-foreground">NÍVEL:</span>
+          {[
+            { value: "comecar", label: "Do zero" },
+            { value: "explorar", label: "Todos os níveis" },
+          ].map((goal) => (
+            <button
+              key={goal.value}
+              type="button"
+              aria-pressed={activeGoal === goal.value}
+              onClick={() =>
+                void navigate({
+                  search: (previous) => ({
+                    ...previous,
+                    objetivo: activeGoal === goal.value ? undefined : goal.value,
+                  }),
+                  resetScroll: false,
+                })
+              }
+              className={cn(
+                "goal-filter min-h-11 cursor-pointer rounded-xl border px-4 text-sm font-medium",
+                activeGoal === goal.value
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border bg-card text-muted-foreground hover:border-primary/60 hover:text-foreground",
+              )}
+            >
               {goal.label}
             </button>
           ))}
         </div>
-        <p className="mt-5 text-xs font-semibold text-muted-foreground" role="status" aria-live="polite">{visibleCourses.length} {visibleCourses.length === 1 ? "curso encontrado" : "cursos encontrados"}</p>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs font-semibold text-muted-foreground" role="status" aria-live="polite">
+            {visibleCourses.length} {visibleCourses.length === 1 ? "curso encontrado" : "cursos encontrados"}
+          </p>
+          <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+            <Users className="size-4 shrink-0 text-primary" />
+            Turmas de até {courseCapacity} alunos · Vagas limitadas (reserva por confirmação de pagamento)
+          </p>
+        </div>
         <div key={`${activeWeek}-${activeGoal}`} className="filter-results mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {visibleCourses.map((course) => (
             <CourseCard
@@ -563,26 +592,59 @@ function Calendar() {
           ))}
         </div>
 
-        <div key={activeWeek} className="filter-results mt-5 overflow-hidden rounded-sm border border-ink/10 bg-course p-6 text-course-foreground sm:p-8" role="tabpanel">
-          <p className="text-xs font-semibold tracking-[0.06em]">CURSOS DE FÉRIAS · SEG A QUI</p>
+        <div key={activeWeek} className="filter-results mt-5 overflow-hidden rounded-2xl border border-border bg-card p-6 text-foreground sm:p-8" role="tabpanel">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs font-semibold tracking-[0.06em] text-course-foreground">
+              <span className="inline-flex items-center gap-2 rounded-full bg-course px-3 py-1">
+                CURSOS DE FÉRIAS · SEG A QUI
+              </span>
+            </p>
+            <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-primary">19h00</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-accent">20h15</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-course/50 bg-course/20 px-2.5 py-0.5 text-blue-300">21h15</span>
+            </div>
+          </div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {selectedWeek.courses.map((calendarCourse) => {
               const course = courses.find((item) => item.id === calendarCourse.courseId);
               if (!course) return null;
 
+              const timeStyle =
+                calendarCourse.time === "19h00"
+                  ? "border-primary/40 bg-primary/5"
+                  : calendarCourse.time === "20h15"
+                    ? "border-accent/40 bg-accent/5"
+                    : "border-course/50 bg-course/10";
+
+              const timeBadge =
+                calendarCourse.time === "19h00"
+                  ? "bg-primary text-primary-foreground"
+                  : calendarCourse.time === "20h15"
+                    ? "bg-accent text-accent-foreground"
+                    : "bg-course text-course-foreground";
+
               return (
-                <div key={`${calendarCourse.time}-${calendarCourse.name}`} className="rounded-sm border border-course-foreground/20 bg-course-strong/45 p-4">
-                  <p className="font-sans text-xl font-semibold">{calendarCourse.time}</p>
-                  <p className="mt-1 text-sm font-semibold">{calendarCourse.name}</p>
-                  <p className="mt-2 text-xs">{course.meetings} encontros · {formatCurrency(course.price)}</p>
+                <div key={`${calendarCourse.time}-${calendarCourse.name}`} className={cn("rounded-2xl border p-5", timeStyle)}>
+                  <span className={cn("inline-flex rounded-full px-3 py-1 text-xs font-bold", timeBadge)}>
+                    {calendarCourse.time}
+                  </span>
+                  <p className="mt-3 text-base font-semibold text-foreground">{calendarCourse.name}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">{course.meetings} encontros · {formatCurrency(course.price)}</p>
                 </div>
               );
             })}
           </div>
         </div>
 
-        <div className="mt-6 rounded-sm border border-ink/10 bg-surface p-5">
-          <p className="text-sm text-muted-foreground"><strong className="text-ink">08 a 11/02:</strong> recesso de Carnaval.</p>
+        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 px-5 py-4">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
+            <CalendarDays className="size-3.5" />
+            RECESSO DE CARNAVAL
+          </span>
+          <p className="text-sm font-medium text-foreground">
+            <strong>08 a 11/02/2027:</strong> não haverá aulas durante o recesso de Carnaval.
+          </p>
         </div>
       </div>
     </section>
@@ -710,8 +772,8 @@ function HowItWorks() {
                     className={cn(
                       "absolute top-8 left-[5px] size-3 rounded-full border-2 transition-colors duration-300 md:hidden",
                       isMobileActive
-                        ? "border-[#111111] bg-[#FACC00]"
-                        : "border-[#E5E0D5] bg-white",
+                        ? "border-primary bg-primary"
+                        : "border-border bg-card",
                     )}
                   />
 
@@ -738,15 +800,15 @@ function HowItWorks() {
                       transitionDelay: revealed && !reducedMotion ? `${index * 100}ms` : "0ms",
                     }}
                     className={cn(
-                      "group relative h-full overflow-hidden rounded-[16px] border bg-white p-6 transition-all duration-300 ease-out sm:p-8",
+                      "group relative h-full overflow-hidden rounded-2xl border bg-card p-6 transition-all duration-300 ease-out sm:p-8",
                       revealed || reducedMotion
                         ? "translate-y-0 opacity-100"
                         : "translate-y-[18px] opacity-0",
                       isHovered
-                        ? "md:-translate-y-1.5 md:border-[#111111] md:shadow-[0_20px_44px_-16px_rgba(17,17,17,0.18)]"
+                        ? "md:-translate-y-1.5 md:border-primary/60 md:shadow-[0_20px_44px_-16px_rgba(0,0,0,0.65)]"
                         : isMobileActive
-                          ? "border-[#111111]/60 shadow-[0_14px_34px_-14px_rgba(17,17,17,0.14)] md:border-[#E5E0D5] md:shadow-[0_10px_30px_-15px_rgba(17,17,17,0.08)]"
-                          : "border-[#E5E0D5] shadow-[0_10px_30px_-15px_rgba(17,17,17,0.08)]",
+                          ? "border-primary/50 shadow-[0_14px_34px_-14px_rgba(0,0,0,0.5)] md:border-border"
+                          : "border-border shadow-[0_10px_30px_-15px_rgba(0,0,0,0.45)]",
                       isDimmed && "md:opacity-85",
                     )}
                   >
@@ -756,7 +818,7 @@ function HowItWorks() {
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 hidden opacity-100 transition-opacity duration-300 md:block"
                         style={{
-                          background: `radial-gradient(240px circle at ${glow.x}px ${glow.y}px, rgba(250, 204, 0, 0.14), transparent 70%)`,
+                          background: `radial-gradient(240px circle at ${glow.x}px ${glow.y}px, rgba(242, 165, 65, 0.14), transparent 70%)`,
                         }}
                       />
                     )}
@@ -764,7 +826,7 @@ function HowItWorks() {
                     <div className="relative z-10 flex items-center justify-between gap-3">
                       <span
                         className={cn(
-                          "inline-flex items-center justify-center rounded-full bg-[#FACC00] px-3.5 py-1 text-xs font-bold tracking-wider text-[#111111] transition-transform duration-300",
+                          "inline-flex items-center justify-center rounded-full bg-primary px-3.5 py-1 text-xs font-bold tracking-wider text-primary-foreground transition-transform duration-300",
                           !reducedMotion && "group-hover:scale-[1.08] group-hover:rotate-3",
                         )}
                       >
@@ -772,7 +834,7 @@ function HowItWorks() {
                       </span>
                       <span
                         className={cn(
-                          "flex size-11 items-center justify-center rounded-xl bg-surface text-ink transition-transform duration-300",
+                          "flex size-11 items-center justify-center rounded-xl bg-surface text-primary transition-transform duration-300",
                           !reducedMotion && "group-hover:scale-[1.08] group-hover:rotate-3",
                         )}
                       >
@@ -780,7 +842,7 @@ function HowItWorks() {
                       </span>
                     </div>
 
-                    <h3 className="relative z-10 mt-6 text-xl font-semibold text-[#111111]">
+                    <h3 className="relative z-10 mt-6 text-xl font-semibold text-foreground">
                       {step.title}
                     </h3>
                     <p className="relative z-10 mt-3 text-[15px] leading-relaxed text-muted-foreground">
@@ -811,9 +873,9 @@ function StudentsAndTeam() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          <figure className="overflow-hidden rounded-sm border border-ink/10 bg-card">
-            <div className="aspect-[4/3] overflow-hidden">
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-12">
+          <figure className="overflow-hidden rounded-2xl border border-border bg-card md:col-span-7">
+            <div className="aspect-[16/10] overflow-hidden">
               <img
                 src="/images/turma-equipe-1.jpg"
                 alt="Alunos e equipe da Escola de Dança Augusto Bogo reunidos no salão"
@@ -821,12 +883,12 @@ function StudentsAndTeam() {
                 className="size-full object-cover object-center"
               />
             </div>
-            <figcaption className="border-t border-ink/10 px-5 py-4 text-sm text-muted-foreground">
+            <figcaption className="border-t border-border px-5 py-4 text-sm text-muted-foreground">
               Turmas acolhedoras e acompanhamento próximo da equipe Augusto Bogo.
             </figcaption>
           </figure>
-          <figure className="overflow-hidden rounded-sm border border-ink/10 bg-card">
-            <div className="aspect-[4/3] overflow-hidden">
+          <figure className="overflow-hidden rounded-2xl border border-border bg-card md:col-span-5">
+            <div className="aspect-[4/3] overflow-hidden md:aspect-[10/9]">
               <img
                 src="/images/turma-equipe-2.jpg"
                 alt="Alunos celebrando juntos após a aula na Escola de Dança Augusto Bogo"
@@ -834,12 +896,12 @@ function StudentsAndTeam() {
                 className="size-full object-cover object-center"
               />
             </div>
-            <figcaption className="border-t border-ink/10 px-5 py-4 text-sm text-muted-foreground">
+            <figcaption className="border-t border-border px-5 py-4 text-sm text-muted-foreground">
               Energia de turma cheia e professores presentes em cada encontro.
             </figcaption>
           </figure>
-          <figure className="overflow-hidden rounded-sm border border-ink/10 bg-card">
-            <div className="aspect-[4/3] overflow-hidden">
+          <figure className="overflow-hidden rounded-2xl border border-border bg-card md:col-span-5">
+            <div className="aspect-[4/3] overflow-hidden md:aspect-[10/9]">
               <img
                 src="/images/turma-equipe-3.jpg"
                 alt="Turma de alunos e professores em frente à parede da Escola de Dança Augusto Bogo"
@@ -847,12 +909,12 @@ function StudentsAndTeam() {
                 className="size-full object-cover object-center"
               />
             </div>
-            <figcaption className="border-t border-ink/10 px-5 py-4 text-sm text-muted-foreground">
+            <figcaption className="border-t border-border px-5 py-4 text-sm text-muted-foreground">
               Ambiente leve para começar do zero e fazer novos amigos.
             </figcaption>
           </figure>
-          <figure className="overflow-hidden rounded-sm border border-ink/10 bg-card">
-            <div className="aspect-[4/3] overflow-hidden">
+          <figure className="overflow-hidden rounded-2xl border border-border bg-card md:col-span-7">
+            <div className="aspect-[16/10] overflow-hidden">
               <img
                 src="/images/turma-equipe-4.jpg"
                 alt="Alunos praticando dança a dois em frente ao espelho do salão"
@@ -860,7 +922,7 @@ function StudentsAndTeam() {
                 className="size-full object-cover object-center"
               />
             </div>
-            <figcaption className="border-t border-ink/10 px-5 py-4 text-sm text-muted-foreground">
+            <figcaption className="border-t border-border px-5 py-4 text-sm text-muted-foreground">
               Prática guiada no salão para você ganhar confiança na pista.
             </figcaption>
           </figure>
@@ -923,12 +985,12 @@ function FinalCta() {
           </div>
         </div>
       </section>
-      <footer className="bg-ink text-on-ink">
-        <div className="page-shell grid gap-10 py-12 md:grid-cols-3 md:items-center">
-          <Brand inverse />
+      <footer className="border-t border-border bg-surface text-foreground">
+        <div className="page-shell grid gap-10 py-12 pb-24 md:grid-cols-3 md:items-center md:pb-12">
+          <Brand />
           <div>
             <p className="eyebrow text-primary">ONDE DANÇAR</p>
-            <p className="mt-3 flex items-start gap-2 text-sm text-on-ink-muted"><MapPin className="mt-0.5 size-4 shrink-0" /> R. Belo Horizonte, 110 - Centro, Londrina - PR, 86020-060</p>
+            <p className="mt-3 flex items-start gap-2 text-sm text-muted-foreground"><MapPin className="mt-0.5 size-4 shrink-0 text-primary" /> R. Belo Horizonte, 110 - Centro, Londrina - PR, 86020-060</p>
             <a
               href={mapsUrl}
               target="_blank"
@@ -939,14 +1001,14 @@ function FinalCta() {
             </a>
           </div>
           <div className="md:text-right">
-            <p className="text-xs leading-relaxed text-on-ink-muted">Cursos de Férias 2027<br />11 de janeiro a 04 de fevereiro</p>
+            <p className="text-xs leading-relaxed text-muted-foreground">Cursos de Férias 2027<br />11 de janeiro a 04 de fevereiro</p>
             <div className="mt-4 flex flex-wrap items-center gap-4 md:justify-end">
               <a
                 href="https://www.instagram.com/augustobogo.danca/"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram da Escola de Dança Augusto Bogo"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-on-ink-muted transition-colors hover:text-primary"
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true">
                   <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -960,7 +1022,7 @@ function FinalCta() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Facebook da Escola de Dança Augusto Bogo"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-on-ink-muted transition-colors hover:text-primary"
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary"
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true">
                   <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
@@ -968,7 +1030,7 @@ function FinalCta() {
                 <span>Facebook</span>
               </a>
             </div>
-            <p className="mt-4 text-[11px] text-on-ink-muted/70">© 2027 Escola de Dança Augusto Bogo</p>
+            <p className="mt-4 text-[11px] text-muted-foreground/80">© {new Date().getFullYear()} Escola de Dança Augusto Bogo</p>
           </div>
         </div>
       </footer>
@@ -1009,7 +1071,46 @@ function Index() {
 
   function handleAddToCart(course: Course) {
     setCartItems((prev) => addCourseToCart(prev, course.id, "individual"));
+    toast.success(`${course.shortTitle} adicionado ao carrinho!`, {
+      description: "Você pode combinar mais cursos ou finalizar sua inscrição.",
+    });
   }
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "LocalBusiness",
+        name: "Escola de Dança Augusto Bogo",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "R. Belo Horizonte, 110 - Centro",
+          addressLocality: "Londrina",
+          addressRegion: "PR",
+          postalCode: "86020-060",
+          addressCountry: "BR",
+        },
+        sameAs: [
+          "https://www.instagram.com/augustobogo.danca/",
+          "https://www.facebook.com/augustobogo.oficial/?locale=pt_BR",
+        ],
+      },
+      ...courses.map((course) => ({
+        "@type": "Course",
+        name: course.title,
+        description: course.description,
+        provider: {
+          "@type": "Organization",
+          name: "Escola de Dança Augusto Bogo",
+        },
+        offers: {
+          "@type": "Offer",
+          price: course.price,
+          priceCurrency: "BRL",
+        },
+      })),
+    ],
+  };
 
   function handleUpdateSize(courseId: string, size: EnrollmentSize) {
     setCartItems((prev) => updateCartItemSize(prev, courseId, size));
@@ -1036,27 +1137,54 @@ function Index() {
       <Calendar />
       <HowItWorks />
       <StudentsAndTeam />
+      {SHOW_TESTIMONIALS && <Testimonials />}
       <Faq />
       <FinalCta />
 
+      <WhatsAppButton />
+
+      {/* Mobile fixed bottom bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 backdrop-blur-md md:hidden">
+        <div className="flex items-center gap-2">
+          <Button asChild variant={cartSummary.count > 0 ? "outline" : "primary"} className="min-h-11 flex-1">
+            <a href="#cursos">Escolher curso</a>
+          </Button>
+          {cartSummary.count > 0 && !cartOpen && (
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => setCartOpen(true)}
+              className="min-h-11 flex-1"
+            >
+              <ShoppingBag className="size-4 shrink-0" />
+              Finalizar ({cartSummary.count}) · {formatCurrency(cartSummary.total)}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Desktop floating cart button */}
       {cartSummary.count > 0 && !cartOpen && (
-        <div className="fixed right-4 bottom-4 left-4 z-40 sm:left-auto sm:right-6 sm:bottom-6">
+        <div className="fixed right-6 bottom-22 z-40 hidden md:block">
           <Button
             type="button"
-            variant="dark"
+            variant="primary"
             size="lg"
             onClick={() => setCartOpen(true)}
-            className="min-h-12 w-full justify-between shadow-dialog sm:w-auto"
+            className="min-h-12 shadow-dialog"
           >
-            <span className="flex items-center gap-2">
-              <ShoppingBag className="size-4 shrink-0" />
-              Finalizar ({cartSummary.count} {cartSummary.count === 1 ? "curso" : "cursos"}) ·{" "}
-              {formatCurrency(cartSummary.total)}
-            </span>
+            <ShoppingBag className="size-4 shrink-0" />
+            Finalizar ({cartSummary.count} {cartSummary.count === 1 ? "curso" : "cursos"}) ·{" "}
+            {formatCurrency(cartSummary.total)}
             <ArrowRight className="size-4 shrink-0" />
           </Button>
         </div>
       )}
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
 
       <CartCheckoutDialog
         open={cartOpen}
