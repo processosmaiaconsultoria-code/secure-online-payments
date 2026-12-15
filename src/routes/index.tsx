@@ -18,7 +18,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useEditorialMotion } from "@/hooks/use-editorial-motion";
 
 import heroAsset from "@/assets/bogo-dance-hero.png.asset.json";
@@ -558,6 +558,14 @@ function Calendar() {
 }
 
 function HowItWorks() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const cardRefs = useRef<Array<HTMLElement | null>>([]);
+  const [revealed, setRevealed] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [activeMobileIndex, setActiveMobileIndex] = useState<number>(0);
+  const [cursorGlow, setCursorGlow] = useState<{ index: number; x: number; y: number } | null>(null);
+
   const steps = [
     {
       number: "01",
@@ -568,7 +576,7 @@ function HowItWorks() {
     {
       number: "02",
       title: "Pague online",
-      text: "Use Pix, cartão ou boleto no checkout seguro. A aprovação confirma sua vaga automaticamente, sem envio manual de comprovante.",
+      text: "Use Pix ou cartão no checkout seguro. A aprovação confirma sua vaga na hora, sem precisar enviar comprovante.",
       icon: CreditCard,
     },
     {
@@ -579,29 +587,178 @@ function HowItWorks() {
     },
   ];
 
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setReducedMotion(prefersReduced);
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
+      setRevealed(true);
+      return;
+    }
+
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setRevealed(true);
+          revealObserver.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+
+    revealObserver.observe(section);
+    return () => revealObserver.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+
+    const centerObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const idx = Number(entry.target.getAttribute("data-step-index"));
+            if (!Number.isNaN(idx)) {
+              setActiveMobileIndex(idx);
+            }
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -35% 0px", threshold: 0.1 },
+    );
+
+    for (const card of cardRefs.current) {
+      if (card) centerObserver.observe(card);
+    }
+
+    return () => centerObserver.disconnect();
+  }, []);
+
   return (
-    <section id="como-funciona" className="section-space scroll-mt-20 bg-surface text-ink">
+    <section ref={sectionRef} id="como-funciona" className="section-space scroll-mt-20 bg-surface text-ink">
       <div className="page-shell">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="eyebrow">AUTOATENDIMENTO · SEM BUROCRACIA</p>
             <h2 className="section-title mt-4">Da escolha à pista<br />em três passos.</h2>
           </div>
-          <p className="max-w-sm text-sm leading-relaxed opacity-75">
+          <p className="max-w-sm text-[15px] leading-relaxed text-muted-foreground sm:text-base">
             Durante as férias não há recepção presencial. Você resolve a inscrição sozinho, no seu tempo.
           </p>
         </div>
-        <div className="mt-12 grid gap-px overflow-hidden rounded-sm border border-ink/15 bg-ink/15 md:grid-cols-3">
-          {steps.map((step) => (
-            <article key={step.number} className="bg-surface p-7 sm:p-9">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-muted-foreground">{step.number}</span>
-                <step.icon className="size-5 text-muted-foreground" />
-              </div>
-              <h3 className="mt-6 text-xl font-semibold">{step.title}</h3>
-              <p className="mt-3 text-sm leading-relaxed opacity-75">{step.text}</p>
-            </article>
-          ))}
+
+        <div className="relative mt-12">
+          {/* Desktop horizontal progress trail */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-11 right-[16%] left-[16%] hidden h-px bg-gradient-to-r from-[#E5E0D5] via-[#FACC00]/80 to-[#E5E0D5] md:block"
+          />
+
+          {/* Mobile vertical timeline rail */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-8 bottom-8 left-2.5 w-px bg-[#E5E0D5] md:hidden"
+          />
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+            {steps.map((step, index) => {
+              const Icon = step.icon;
+              const isHovered = hoveredIndex === index;
+              const isDimmed = hoveredIndex !== null && hoveredIndex !== index;
+              const isMobileActive = activeMobileIndex === index;
+              const glow = cursorGlow?.index === index ? cursorGlow : null;
+
+              return (
+                <div key={step.number} className="relative pl-8 md:pl-0">
+                  {/* Mobile timeline node */}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute top-8 left-[5px] size-3 rounded-full border-2 transition-colors duration-300 md:hidden",
+                      isMobileActive
+                        ? "border-[#111111] bg-[#FACC00]"
+                        : "border-[#E5E0D5] bg-white",
+                    )}
+                  />
+
+                  <article
+                    ref={(el) => {
+                      cardRefs.current[index] = el;
+                    }}
+                    data-step-index={index}
+                    onMouseEnter={() => setHoveredIndex(index)}
+                    onMouseLeave={() => {
+                      setHoveredIndex(null);
+                      setCursorGlow(null);
+                    }}
+                    onMouseMove={(event) => {
+                      if (reducedMotion) return;
+                      const rect = event.currentTarget.getBoundingClientRect();
+                      setCursorGlow({
+                        index,
+                        x: event.clientX - rect.left,
+                        y: event.clientY - rect.top,
+                      });
+                    }}
+                    style={{
+                      transitionDelay: revealed && !reducedMotion ? `${index * 100}ms` : "0ms",
+                    }}
+                    className={cn(
+                      "group relative h-full overflow-hidden rounded-[16px] border bg-white p-6 transition-all duration-300 ease-out sm:p-8",
+                      revealed || reducedMotion
+                        ? "translate-y-0 opacity-100"
+                        : "translate-y-[18px] opacity-0",
+                      isHovered
+                        ? "md:-translate-y-1.5 md:border-[#111111] md:shadow-[0_20px_44px_-16px_rgba(17,17,17,0.18)]"
+                        : isMobileActive
+                          ? "border-[#111111]/60 shadow-[0_14px_34px_-14px_rgba(17,17,17,0.14)] md:border-[#E5E0D5] md:shadow-[0_10px_30px_-15px_rgba(17,17,17,0.08)]"
+                          : "border-[#E5E0D5] shadow-[0_10px_30px_-15px_rgba(17,17,17,0.08)]",
+                      isDimmed && "md:opacity-85",
+                    )}
+                  >
+                    {/* Subtle cursor glow on desktop hover */}
+                    {glow && !reducedMotion && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 hidden opacity-100 transition-opacity duration-300 md:block"
+                        style={{
+                          background: `radial-gradient(240px circle at ${glow.x}px ${glow.y}px, rgba(250, 204, 0, 0.14), transparent 70%)`,
+                        }}
+                      />
+                    )}
+
+                    <div className="relative z-10 flex items-center justify-between gap-3">
+                      <span
+                        className={cn(
+                          "inline-flex items-center justify-center rounded-full bg-[#FACC00] px-3.5 py-1 text-xs font-bold tracking-wider text-[#111111] transition-transform duration-300",
+                          !reducedMotion && "group-hover:scale-[1.08] group-hover:rotate-3",
+                        )}
+                      >
+                        {step.number}
+                      </span>
+                      <span
+                        className={cn(
+                          "flex size-11 items-center justify-center rounded-xl bg-surface text-ink transition-transform duration-300",
+                          !reducedMotion && "group-hover:scale-[1.08] group-hover:rotate-3",
+                        )}
+                      >
+                        <Icon className="size-5" />
+                      </span>
+                    </div>
+
+                    <h3 className="relative z-10 mt-6 text-xl font-semibold text-[#111111]">
+                      {step.title}
+                    </h3>
+                    <p className="relative z-10 mt-3 text-[15px] leading-relaxed text-muted-foreground">
+                      {step.text}
+                    </p>
+                  </article>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
