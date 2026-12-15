@@ -32,7 +32,6 @@ import {
   courses,
   filterCourses,
   faqs,
-  regularSchedule,
   type Course,
   type EnrollmentSize,
 } from "@/data/vacation-courses";
@@ -494,11 +493,10 @@ function Calendar() {
           </div>
           <div className="lg:pb-2">
             <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
-              Intensivos em azul e aulas regulares em cinza. Selecione uma semana para visualizar todos os horários.
+              Selecione uma semana para visualizar todos os horários dos Cursos de Férias.
             </p>
             <div className="mt-5 flex flex-wrap gap-5 text-xs font-semibold">
               <span className="flex items-center gap-2"><span className="size-3 rounded-sm bg-course" />Cursos de Férias</span>
-              <span className="flex items-center gap-2"><span className="size-3 rounded-sm bg-regular-strong" />Aulas Regulares</span>
             </div>
           </div>
         </div>
@@ -524,49 +522,26 @@ function Calendar() {
           ))}
         </div>
 
-        <div key={activeWeek} className="filter-results mt-5 overflow-hidden rounded-sm border border-ink/10 bg-card" role="tabpanel">
-          <div className="grid lg:grid-cols-[0.8fr_1.2fr]">
-            <div className="bg-course p-6 text-course-foreground sm:p-8">
-              <p className="text-xs font-semibold tracking-[0.06em]">CURSOS DE FÉRIAS · SEG A QUI</p>
-              <div className="mt-6 space-y-3">
-                {selectedWeek.courses.map((calendarCourse) => {
-                  const course = courses.find((item) => item.id === calendarCourse.courseId);
-                  if (!course) return null;
+        <div key={activeWeek} className="filter-results mt-5 overflow-hidden rounded-sm border border-ink/10 bg-course p-6 text-course-foreground sm:p-8" role="tabpanel">
+          <p className="text-xs font-semibold tracking-[0.06em]">CURSOS DE FÉRIAS · SEG A QUI</p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {selectedWeek.courses.map((calendarCourse) => {
+              const course = courses.find((item) => item.id === calendarCourse.courseId);
+              if (!course) return null;
 
-                  return (
-                    <div key={`${calendarCourse.time}-${calendarCourse.name}`} className="rounded-sm border border-course-foreground/20 bg-course-strong/45 p-4">
-                      <p className="font-sans text-xl font-semibold">{calendarCourse.time}</p>
-                      <p className="mt-1 text-sm font-semibold">{calendarCourse.name}</p>
-                      <p className="mt-2 text-xs">{course.meetings} encontros · {formatCurrency(course.price)}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="p-6 sm:p-8">
-              <p className="text-xs font-semibold tracking-[0.06em] text-muted-foreground">AULAS REGULARES · MODELO ESPECIAL</p>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {regularSchedule.map((day) => (
-                  <div key={day.day} className="rounded-sm bg-regular p-4 text-regular-foreground">
-                    <p className="border-b border-ink/10 pb-3 text-xs font-semibold tracking-wide">{day.day}</p>
-                    <div className="mt-3 space-y-3">
-                      {day.classes.map((item) => (
-                        <div key={`${day.day}-${item.time}`} className="flex gap-3">
-                          <span className="shrink-0 text-xs font-semibold text-muted-foreground">{item.time}</span>
-                          <span className="text-xs font-semibold leading-relaxed">{item.name}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+              return (
+                <div key={`${calendarCourse.time}-${calendarCourse.name}`} className="rounded-sm border border-course-foreground/20 bg-course-strong/45 p-4">
+                  <p className="font-sans text-xl font-semibold">{calendarCourse.time}</p>
+                  <p className="mt-1 text-sm font-semibold">{calendarCourse.name}</p>
+                  <p className="mt-2 text-xs">{course.meetings} encontros · {formatCurrency(course.price)}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col gap-4 rounded-sm border border-ink/10 bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 rounded-sm border border-ink/10 bg-surface p-5">
           <p className="text-sm text-muted-foreground"><strong className="text-ink">08 a 11/02:</strong> recesso de Carnaval.</p>
-          <p className="text-sm text-muted-foreground"><strong className="text-ink">15/02:</strong> retomada das Aulas Regulares.</p>
         </div>
       </div>
     </section>
