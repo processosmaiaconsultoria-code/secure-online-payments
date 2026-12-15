@@ -22,10 +22,25 @@ export function useEditorialMotion() {
         }
       }, { threshold: 0.08 });
       elements.forEach((element, index) => {
-        element.style.setProperty("--reveal-delay", `${(index % 4) * 65}ms`);
+        element.style.setProperty("--reveal-delay", `${(index % 4) * 75}ms`);
         element.classList.add("reveal-ready");
         observer.observe(element);
       });
+
+      const mobileCards = root.querySelectorAll<HTMLElement>(".course-card, .decision-card");
+      const mobileCenterObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-mobile-active");
+            } else {
+              entry.target.classList.remove("is-mobile-active");
+            }
+          }
+        },
+        { rootMargin: "-35% 0px -35% 0px", threshold: 0.1 },
+      );
+      mobileCards.forEach((card) => mobileCenterObserver.observe(card));
       let frame = 0;
       const update = () => {
         frame = 0;
@@ -38,10 +53,12 @@ export function useEditorialMotion() {
       window.addEventListener("resize", schedule);
       cleanup = () => {
         observer.disconnect();
+        mobileCenterObserver.disconnect();
         cancelAnimationFrame(frame);
         window.removeEventListener("scroll", schedule);
         window.removeEventListener("resize", schedule);
         elements.forEach((element) => element.classList.remove("reveal-ready", "is-revealed"));
+        mobileCards.forEach((card) => card.classList.remove("is-mobile-active"));
       };
     };
     setup();

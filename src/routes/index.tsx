@@ -307,6 +307,23 @@ function Modalities() {
   );
 }
 
+function applyEditorialTilt(event: React.MouseEvent<HTMLElement>, maxDeg = 3) {
+  if (typeof window === "undefined") return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+  const rect = event.currentTarget.getBoundingClientRect();
+  const px = (event.clientX - rect.left) / rect.width - 0.5;
+  const py = (event.clientY - rect.top) / rect.height - 0.5;
+  event.currentTarget.style.setProperty("--tilt-x", `${(-py * maxDeg * 2).toFixed(2)}deg`);
+  event.currentTarget.style.setProperty("--tilt-y", `${(px * maxDeg * 2).toFixed(2)}deg`);
+}
+
+function resetEditorialTilt(event: React.MouseEvent<HTMLElement>) {
+  event.currentTarget.style.setProperty("--tilt-x", "0deg");
+  event.currentTarget.style.setProperty("--tilt-y", "0deg");
+}
+
 function CourseCard({
   course,
   inCart,
@@ -319,12 +336,16 @@ function CourseCard({
   onOpenCart: () => void;
 }) {
   return (
-    <article className="course-card group flex h-full flex-col overflow-hidden rounded-sm border border-course/20 bg-card">
+    <article
+      onMouseMove={(e) => applyEditorialTilt(e, 2.5)}
+      onMouseLeave={resetEditorialTilt}
+      className="course-card group flex h-full flex-col overflow-hidden rounded-xl border border-[#E6E1D6] bg-card"
+    >
       <div className="flex items-center justify-between bg-course px-6 py-4 text-course-foreground">
         <span className="text-xs font-semibold tracking-[0.06em]">{course.weekLabel}</span>
         <span className="flex items-center gap-1.5 text-xs font-semibold">
-          <span className="size-1.5 rounded-full bg-course-foreground/70" />
-          Em preparação
+          <span className="size-1.5 rounded-full bg-primary" />
+          Inscrições abertas
         </span>
       </div>
       <div className="flex flex-1 flex-col p-6 sm:p-7">
@@ -440,11 +461,22 @@ function Courses({
             { goal: "explorar", title: "Quero ritmo e energia", text: "Explorar novos ritmos, conexão e movimento em quatro encontros." },
             { goal: "todos", title: "Quero vários ritmos", text: "Veja a programação completa e combine cursos no seu verão." },
           ].map((choice) => (
-            <button key={choice.goal} type="button" aria-pressed={activeGoal === choice.goal}
+            <button
+              key={choice.goal}
+              type="button"
+              aria-pressed={activeGoal === choice.goal}
+              onMouseMove={(e) => applyEditorialTilt(e, 2.5)}
+              onMouseLeave={resetEditorialTilt}
               onClick={() => void navigate({ search: (previous) => ({ ...previous, objetivo: choice.goal === "todos" ? undefined : choice.goal }), resetScroll: false })}
-              className={cn("decision-card cursor-pointer border-t border-b px-0 py-5 text-left", activeGoal === choice.goal ? "border-ink/40 bg-card" : "border-ink/10 bg-background/60 hover:border-ink/30")}>
+              className={cn(
+                "decision-card min-h-11 cursor-pointer rounded-xl border p-5 text-left",
+                activeGoal === choice.goal
+                  ? "border-ink bg-card shadow-sm"
+                  : "border-[#E6E1D6] bg-card/85 hover:border-ink/40 hover:bg-card",
+              )}
+            >
               <span className="flex items-center justify-between gap-3 text-lg font-semibold">{choice.title}<ArrowUpRight className="size-4 shrink-0" /></span>
-              <span className="mt-3 block text-sm leading-6 text-muted-foreground">{choice.text}</span>
+              <span className="mt-3 block text-[15px] leading-6 text-muted-foreground">{choice.text}</span>
             </button>
           ))}
         </div>
