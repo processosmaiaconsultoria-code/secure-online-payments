@@ -288,11 +288,11 @@ export const faqs = [
   {
     question: "O pagamento online é seguro?",
     answer:
-      "Sim. As inscrições online estão abertas e o pagamento é feito em ambiente criptografado por meio de plataforma certificada (Asaas), sem armazenamento dos seus dados de cartão nesta página. Todas as formas de pagamento e condições são exibidas com clareza antes da confirmação.",
+      "Sim. As inscrições online estão abertas e o pagamento é feito em ambiente criptografado por meio de plataforma certificada, sem armazenamento dos seus dados de cartão nesta página. Todas as formas de pagamento e condições são exibidas com clareza antes da confirmação.",
   },
   {
-    question: "Como entro na escola se não há recepção nas férias?",
+    question: "Quais formas de pagamento são aceitas?",
     answer:
-      "A sala abre 15 minutos antes do horário da aula, com o professor da turma. Não é preciso procurar uma recepção: basta chegar nesse intervalo e se preparar para dançar.",
+      "Você pode pagar via Pix, cartão de crédito, cartão de débito ou boleto bancário diretamente no checkout online. No cartão de crédito, há opção de parcelamento conforme os juros do cartão.",
   },
 ] as const;
