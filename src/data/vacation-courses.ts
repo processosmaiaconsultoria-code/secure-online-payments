@@ -295,4 +295,9 @@ export const faqs = [
     answer:
       "Você pode pagar via Pix, cartão de crédito, cartão de débito ou boleto bancário diretamente no checkout online. No cartão de crédito, há opção de parcelamento conforme os juros do cartão.",
   },
+  {
+    question: "Em caso de dúvidas ou suporte, como posso falar com a escola?",
+    answer:
+      "Em caso de dúvidas, a Escola de Dança Augusto Bogo estará atendendo via WhatsApp 43 99156-4560 a partir do dia 04/01/27.",
+  },
 ] as const;
