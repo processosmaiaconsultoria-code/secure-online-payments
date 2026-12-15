@@ -550,7 +550,8 @@ function Faq() {
 }
 
 function FinalCta() {
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Escola de Dança Augusto Bogo Londrina PR")}`;
+  const mapsUrl =
+    "https://www.google.com/maps/place/Augusto+Bogo+-+Escola+de+Dan%C3%A7a+de+Sal%C3%A3o/@-23.3050605,-51.169443,17z/data=!3m1!4b1!4m6!3m5!1s0x94eb44a52390f179:0x251777e90ed78e6b!8m2!3d-23.3050654!4d-51.1668681!16s%2Fg%2F1tfcvct4?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D";
 
   return (
     <>
@@ -576,7 +577,7 @@ function FinalCta() {
           <Brand inverse />
           <div>
             <p className="eyebrow text-primary">ONDE DANÇAR</p>
-            <p className="mt-3 flex items-center gap-2 text-sm text-on-ink-muted"><MapPin className="size-4" /> Londrina, Paraná</p>
+            <p className="mt-3 flex items-start gap-2 text-sm text-on-ink-muted"><MapPin className="mt-0.5 size-4 shrink-0" /> R. Belo Horizonte, 110 - Centro, Londrina - PR, 86020-060</p>
             <a
               href={mapsUrl}
               target="_blank"
