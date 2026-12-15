@@ -1,3 +1,5 @@
+import * as AccordionPrimitive from "@radix-ui/react-accordion";
+import { z } from "zod";
 import * as Dialog from "@radix-ui/react-dialog";
 import { createFileRoute } from "@tanstack/react-router";
 import {
@@ -17,14 +19,16 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
+import { useEditorialMotion } from "@/hooks/use-editorial-motion";
 
 import heroAsset from "@/assets/bogo-dance-hero.png.asset.json";
 import logoAsset from "@/assets/bogo-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import {
   calendarWeeks,
-  courses,
+  courseGoals,
+  filterCourses,
   faqs,
   regularSchedule,
   type Course,
@@ -32,6 +36,11 @@ import {
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
+  validateSearch: z.object({
+    semana: z.number().optional(),
+    objetivo: z.string().optional(),
+    calendario: z.number().optional(),
+  }),
   head: () => ({
     meta: [
       { title: "Cursos de Férias 2027 | Escola de Dança Augusto Bogo" },
@@ -47,6 +56,8 @@ export const Route = createFileRoute("/")({
           "Quatro dias para aprender um ritmo e entrar na pista com confiança. Inscrições online em Londrina/PR.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: heroAsset.url },
+      { name: "twitter:image", content: heroAsset.url },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
@@ -117,6 +128,7 @@ function Header() {
           {menuOpen ? <X /> : <Menu />}
         </Button>
       </div>
+      <div className="reading-progress" aria-hidden="true" />
       {menuOpen && (
         <nav className="border-t border-ink/10 bg-background px-6 py-5 md:hidden" aria-label="Navegação móvel">
           <div className="flex flex-col gap-1">
@@ -182,7 +194,7 @@ function Hero() {
             alt="Casal dançando em um salão iluminado"
             className="absolute inset-0 size-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent lg:bg-gradient-to-r lg:from-ink/25 lg:via-transparent lg:to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-ink/60 via-transparent to-transparent lg:bg-linear-to-r lg:from-ink/25 lg:via-transparent lg:to-transparent" />
           <div className="absolute right-5 bottom-5 left-5 flex items-end justify-between gap-4 sm:right-8 sm:bottom-8 sm:left-8">
             <p className="max-w-48 text-xs font-bold tracking-[0.15em] text-on-ink uppercase">
               Seu verão pode ter outro ritmo.
@@ -253,8 +265,26 @@ function Modalities() {
 }
 
 function CourseCard({ course, onSelect }: { course: Course; onSelect: (course: Course) => void }) {
+  const cardRef = useRef<HTMLElement>(null);
+  const frame = useRef(0);
+  const resetTilt = () => {
+    cancelAnimationFrame(frame.current);
+    cardRef.current?.style.setProperty("--tilt-x", "0deg");
+    cardRef.current?.style.setProperty("--tilt-y", "0deg");
+  };
+  const tilt = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      cardRef.current?.style.setProperty("--tilt-x", `${-y * 5}deg`);
+      cardRef.current?.style.setProperty("--tilt-y", `${x * 5}deg`);
+    });
+  };
   return (
-    <article className="course-card group flex h-full flex-col overflow-hidden rounded-2xl border border-course/15 bg-card">
+    <article ref={cardRef} onPointerMove={tilt} onPointerLeave={resetTilt} onPointerCancel={resetTilt} onBlur={resetTilt} className="course-card group flex h-full flex-col overflow-hidden rounded-2xl border border-course/15 bg-card">
       <div className="flex items-center justify-between bg-course px-6 py-4 text-course-foreground">
         <span className="text-xs font-black tracking-[0.16em]">{course.weekLabel.toUpperCase()}</span>
         <span className="flex items-center gap-1.5 text-xs font-semibold">
@@ -303,8 +333,11 @@ function CourseCard({ course, onSelect }: { course: Course; onSelect: (course: C
 }
 
 function Courses({ onSelect }: { onSelect: (course: Course) => void }) {
-  const [activeWeek, setActiveWeek] = useState(0);
-  const visibleCourses = activeWeek === 0 ? courses : courses.filter((course) => course.week === activeWeek);
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const activeWeek = weekFilters.some((filter) => filter.value === search.semana) ? (search.semana ?? 0) : 0;
+  const activeGoal = courseGoals.some((goal) => goal.value === search.objetivo) ? (search.objetivo ?? "todos") : "todos";
+  const visibleCourses = filterCourses(activeWeek, activeGoal);
 
   return (
     <section id="cursos" className="section-space scroll-mt-20 bg-surface">
@@ -323,7 +356,7 @@ function Courses({ onSelect }: { onSelect: (course: Course) => void }) {
                 key={filter.value}
                 type="button"
                 aria-pressed={activeWeek === filter.value}
-                onClick={() => setActiveWeek(filter.value)}
+                onClick={() => void navigate({ search: (previous) => ({ ...previous, semana: filter.value || undefined }), resetScroll: false })}
                 className={cn(
                   "min-h-10 cursor-pointer rounded-full border px-4 text-xs font-bold transition-colors",
                   activeWeek === filter.value
@@ -336,11 +369,29 @@ function Courses({ onSelect }: { onSelect: (course: Course) => void }) {
             ))}
           </div>
         </div>
-        <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-8 flex flex-wrap items-center gap-2" aria-label="Filtrar cursos por objetivo">
+          <span className="mr-2 text-xs font-bold text-muted-foreground">O QUE VOCÊ BUSCA?</span>
+          {courseGoals.map((goal) => (
+            <button key={goal.value} type="button" aria-pressed={activeGoal === goal.value}
+              onClick={() => void navigate({ search: (previous) => ({ ...previous, objetivo: goal.value === "todos" ? undefined : goal.value }), resetScroll: false })}
+              className={cn("goal-filter min-h-11 cursor-pointer rounded-full border px-4 text-xs font-bold", activeGoal === goal.value ? "border-course bg-course text-course-foreground" : "border-ink/15 bg-card text-muted-foreground hover:border-course hover:text-course")}>
+              {goal.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-5 text-xs font-semibold text-muted-foreground" role="status" aria-live="polite">{visibleCourses.length} {visibleCourses.length === 1 ? "curso encontrado" : "cursos encontrados"}</p>
+        <div key={`${activeWeek}-${activeGoal}`} className="filter-results mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {visibleCourses.map((course) => (
             <CourseCard key={course.id} course={course} onSelect={onSelect} />
           ))}
         </div>
+        {visibleCourses.length === 0 && (
+          <div className="mt-6 rounded-2xl border border-ink/10 bg-card p-8 text-center">
+            <p className="font-bold">Nenhum curso com essa combinação.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Experimente outra semana ou veja todos os objetivos.</p>
+            <Button variant="outline" className="mt-4" onClick={() => void navigate({ search: (previous) => ({ ...previous, semana: undefined, objetivo: undefined }), resetScroll: false })}>Ver todos os cursos</Button>
+          </div>
+        )}
         <p className="mt-8 flex items-center justify-center gap-2 text-center text-xs leading-relaxed text-muted-foreground">
           <ShieldCheck className="size-4 shrink-0 text-course" />
           A vaga é reservada por ordem de confirmação do pagamento, sem envio de comprovante.
@@ -351,7 +402,9 @@ function Courses({ onSelect }: { onSelect: (course: Course) => void }) {
 }
 
 function Calendar() {
-  const [activeWeek, setActiveWeek] = useState(0);
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const activeWeek = Math.max(0, Math.min(3, Math.trunc(search.calendario ?? 0)));
   const selectedWeek = calendarWeeks[activeWeek] ?? calendarWeeks[0];
 
   return (
@@ -380,7 +433,7 @@ function Calendar() {
               type="button"
               role="tab"
               aria-selected={activeWeek === index}
-              onClick={() => setActiveWeek(index)}
+              onClick={() => void navigate({ search: (previous) => ({ ...previous, calendario: index || undefined }), resetScroll: false })}
               className={cn(
                 "cursor-pointer rounded-xl border px-4 py-4 text-left transition-colors",
                 activeWeek === index
@@ -394,7 +447,7 @@ function Calendar() {
           ))}
         </div>
 
-        <div className="mt-5 overflow-hidden rounded-2xl border border-on-ink/15 bg-ink-soft" role="tabpanel">
+        <div key={activeWeek} className="filter-results mt-5 overflow-hidden rounded-2xl border border-on-ink/15 bg-ink-soft" role="tabpanel">
           <div className="grid lg:grid-cols-[0.8fr_1.2fr]">
             <div className="bg-course p-6 text-course-foreground sm:p-8">
               <p className="text-xs font-black tracking-[0.16em]">CURSOS DE FÉRIAS · SEG A QUI</p>
@@ -454,7 +507,7 @@ function HowItWorks() {
     {
       number: "03",
       title: "Chegue para dançar",
-      text: "A sala abre 15 minutos antes com o professor. Traga roupa confortável e água.",
+      text: "Após o pagamento, receba as instruções de acesso, calçado e grupo de avisos. Chegue 15 minutos antes: o professor abre a sala.",
       icon: Sparkles,
     },
   ];
@@ -499,19 +552,21 @@ function Faq() {
             O essencial para você se inscrever tranquilo e chegar pronto para aproveitar a primeira aula.
           </p>
         </div>
-        <div className="divide-y divide-ink/10 border-y border-ink/10">
-          {faqs.map((faq, index) => (
-            <details key={faq.question} className="group" open={index === 0}>
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-left text-base font-bold marker:hidden sm:text-lg">
-                {faq.question}
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface transition-transform duration-200 group-open:rotate-180">
-                  <ChevronDown className="size-4" />
-                </span>
-              </summary>
-              <p className="max-w-2xl pr-12 pb-6 text-sm leading-7 text-muted-foreground">{faq.answer}</p>
-            </details>
+        <AccordionPrimitive.Root type="single" collapsible defaultValue={faqs[0].question} className="divide-y divide-ink/10 border-y border-ink/10" data-reveal>
+          {faqs.map((faq) => (
+            <AccordionPrimitive.Item key={faq.question} value={faq.question}>
+              <AccordionPrimitive.Header>
+                <AccordionPrimitive.Trigger className="faq-trigger flex w-full cursor-pointer items-center justify-between gap-6 py-6 text-left text-base font-bold focus-visible:outline-2 focus-visible:outline-ring sm:text-lg">
+                  {faq.question}
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface"><ChevronDown className="size-4 transition-transform duration-300" /></span>
+                </AccordionPrimitive.Trigger>
+              </AccordionPrimitive.Header>
+              <AccordionPrimitive.Content className="faq-content overflow-hidden">
+                <p className="max-w-2xl pr-12 pb-6 text-sm leading-7 text-muted-foreground">{faq.answer}</p>
+              </AccordionPrimitive.Content>
+            </AccordionPrimitive.Item>
           ))}
-        </div>
+        </AccordionPrimitive.Root>
       </div>
     </section>
   );
@@ -608,9 +663,10 @@ function CheckoutDialog({ course, onClose }: { course: Course | null; onClose: (
 
 function Index() {
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const motionRef = useEditorialMotion();
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <main ref={motionRef} className="min-h-screen bg-background text-foreground">
       <Header />
       <Hero />
       <Modalities />

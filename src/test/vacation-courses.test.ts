@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { calendarWeeks, courses } from "@/data/vacation-courses";
+import { calendarWeeks, courses, filterCourses } from "@/data/vacation-courses";
 
 describe("Cursos de Férias 2027", () => {
+  it("seleciona as turmas iniciantes para começar do zero", () => {
+    expect(filterCourses(0, "comecar").map((course) => course.shortTitle)).toEqual(["Sertanejo / Forró", "Bolero", "Samba de Gafieira"]);
+  });
+
+  it("combina objetivo e semana sem incluir turmas de outra semana", () => {
+    expect(filterCourses(2, "explorar").map((course) => course.shortTitle)).toEqual(["Discoteca"]);
+    expect(filterCourses(4, "comecar")).toEqual([]);
+  });
+
+  it("mantém todos os cursos quando o objetivo não é reconhecido", () => {
+    expect(filterCourses(0, "outro")).toHaveLength(8);
+  });
   it("oferece exatamente oito cursos diferentes na vitrine principal", () => {
     expect(courses).toHaveLength(8);
     expect(new Set(courses.map((course) => course.id)).size).toBe(8);

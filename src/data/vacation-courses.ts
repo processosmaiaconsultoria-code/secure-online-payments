@@ -101,6 +101,19 @@ export const courses: Course[] = [
   },
 ];
 
+export const courseGoals = [
+  { value: "todos", label: "Todos os objetivos" },
+  { value: "comecar", label: "Começar do zero" },
+  { value: "explorar", label: "Explorar novos ritmos" },
+] as const;
+
+export function filterCourses(week: number, goal: string) {
+  return courses.filter((course) =>
+    (week === 0 || course.week === week) &&
+    (goal === "comecar" ? course.level === "Iniciante" : goal === "explorar" ? course.level !== "Iniciante" : true),
+  );
+}
+
 export const calendarWeeks = [
   {
     week: 1,

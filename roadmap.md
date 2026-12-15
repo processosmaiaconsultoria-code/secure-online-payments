@@ -5,3 +5,5 @@
 - [ ] Ativar Stripe e integrar o checkout — aguardando autorização, preço e capacidade das turmas.
 - [ ] Incluir o endereço completo — aguardando o endereço da escola.
 - [x] Conferir navegação, janela de inscrição, visual e metadados no navegador.
+
+- [x] Aplicar a direção editorial quente, movimento sutil, filtros por objetivo e conferir acessibilidade de movimento no navegador.
