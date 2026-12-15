@@ -129,29 +129,26 @@ function Header({ cartCount, onOpenCart }: { cartCount: number; onOpenCart: () =
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onOpenCart}
-            aria-label={`Abrir carrinho com ${cartCount} ${cartCount === 1 ? "curso" : "cursos"}`}
-            className="relative"
-          >
-            <ShoppingBag className="size-4" />
-            <span className="hidden sm:inline">Carrinho</span>
-            {cartCount > 0 && (
-              <span className="inline-flex size-5 items-center justify-center rounded-full bg-course text-[11px] font-bold text-course-foreground">
-                {cartCount}
-              </span>
-            )}
-          </Button>
-          <Button asChild size="sm" className="hidden md:inline-flex">
+          {cartCount > 0 && (
+            <Button
+              type="button"
+              variant="dark"
+              size="sm"
+              onClick={onOpenCart}
+              aria-label={`Finalizar inscrição com ${cartCount} ${cartCount === 1 ? "curso" : "cursos"}`}
+              className="min-h-11 gap-2 bg-course px-3.5 text-course-foreground hover:bg-course-strong"
+            >
+              <ShoppingBag className="size-4" />
+              <span>Finalizar ({cartCount})</span>
+            </Button>
+          )}
+          <Button asChild size="sm" className="hidden min-h-11 md:inline-flex">
             <a href="#cursos">Escolher meu curso</a>
           </Button>
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden"
+            className="min-h-11 min-w-11 md:hidden"
             aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
@@ -337,40 +334,52 @@ function CourseCard({
             <h3 className="mt-2 text-2xl font-semibold leading-tight text-ink">{course.title}</h3>
           </div>
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{course.description}</p>
-        <div className="mt-6 grid grid-cols-2 gap-4 border-y border-ink/10 py-5">
+        <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{course.description}</p>
+        <div className="mt-6 grid grid-cols-1 gap-4 border-y border-ink/10 py-5 min-[380px]:grid-cols-2">
           <div className="flex gap-2.5">
             <CalendarDays className="mt-0.5 size-4 shrink-0 text-course" />
-            <div>
+            <div className="min-w-0">
               <p className="text-sm font-bold">{course.dates}</p>
               <p className="mt-1 text-xs text-muted-foreground">Segunda a quinta</p>
             </div>
           </div>
           <div className="flex gap-2.5">
             <Clock3 className="mt-0.5 size-4 shrink-0 text-course" />
-            <div>
+            <div className="min-w-0">
               <p className="text-sm font-bold">{course.time}</p>
               <p className="mt-1 text-xs text-muted-foreground">{course.meetings} encontros</p>
             </div>
           </div>
         </div>
-        <div className="mt-5 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-          <Users className="size-4 text-course" />
-          Até {courseCapacity} alunos · vagas restantes a confirmar
+        <div className="mt-5 flex items-start gap-2 text-xs font-semibold leading-5 text-muted-foreground">
+          <Users className="mt-0.5 size-4 shrink-0 text-course" />
+          <span>Turma de até {courseCapacity} alunos · Vagas limitadas (reserva por confirmação de pagamento)</span>
         </div>
-        <div className="mt-5">
-          <p className="text-xl font-semibold text-ink">{formatCurrency(course.price)} <span className="text-xs font-normal text-muted-foreground">· individual</span></p>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">Casal (2 pessoas): <strong className="font-semibold text-ink">{formatCurrency(course.couplePrice)}</strong></p>
+        <div className="mt-5 rounded-sm bg-surface p-3.5">
+          <p className="text-xl font-semibold text-ink">
+            {formatCurrency(course.price)}{" "}
+            <span className="text-xs font-normal text-muted-foreground">· individual</span>
+          </p>
+          <p className="mt-1.5 text-sm leading-snug text-muted-foreground">
+            Pacote Casal / Dupla (2 pessoas):{" "}
+            <strong className="font-semibold text-ink">{formatCurrency(course.couplePrice)}</strong>{" "}
+            <span className="text-xs text-course font-semibold">
+              ({formatCurrency(course.couplePrice / 2)}/pessoa)
+            </span>
+          </p>
         </div>
         {inCart ? (
-          <div className="mt-6 flex gap-2">
-            <Button variant="outline" className="flex-1 border-course text-course hover:bg-course hover:text-course-foreground" onClick={onOpenCart}>
-              <Check className="size-4" />
-              No carrinho · Abrir
-            </Button>
-          </div>
+          <Button
+            type="button"
+            variant="dark"
+            className="mt-6 min-h-11 w-full bg-course text-course-foreground hover:bg-course-strong"
+            onClick={onOpenCart}
+          >
+            <Check className="size-4" />
+            Adicionado · Finalizar inscrição
+          </Button>
         ) : (
-          <Button variant="dark" className="mt-6 w-full" onClick={() => onAddToCart(course)}>
+          <Button variant="dark" className="mt-6 min-h-11 w-full" onClick={() => onAddToCart(course)}>
             <ShoppingBag className="size-4" />
             Adicionar ao carrinho
           </Button>
@@ -501,7 +510,7 @@ function Calendar() {
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-2 md:grid-cols-4" role="tablist" aria-label="Semanas do calendário">
+        <div className="mt-10 grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2 md:grid-cols-4" role="tablist" aria-label="Semanas do calendário">
           {calendarWeeks.map((week, index) => (
             <button
               key={week.week}
@@ -510,13 +519,13 @@ function Calendar() {
               aria-selected={activeWeek === index}
               onClick={() => void navigate({ search: (previous) => ({ ...previous, calendario: index || undefined }), resetScroll: false })}
               className={cn(
-                "cursor-pointer rounded-sm border px-4 py-4 text-left transition-colors",
+                "min-h-14 cursor-pointer rounded-sm border px-3.5 py-3 text-left transition-colors",
                 activeWeek === index
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-ink/10 bg-card text-ink hover:border-ink/40",
               )}
             >
-              <span className="block text-[10px] font-bold tracking-[0.16em] opacity-70">SEMANA {week.week}</span>
+              <span className="block text-[11px] font-bold tracking-[0.12em] opacity-75">SEMANA {week.week}</span>
               <span className="mt-1 block font-sans text-base font-semibold">{week.label}</span>
             </button>
           ))}
@@ -559,7 +568,7 @@ function HowItWorks() {
     {
       number: "02",
       title: "Pague online",
-      text: "Use Pix ou cartão no checkout seguro. Quando as inscrições abrirem, a aprovação confirmará a vaga, sem envio de comprovante.",
+      text: "Use Pix, cartão ou boleto no checkout seguro. A aprovação confirma sua vaga automaticamente, sem envio manual de comprovante.",
       icon: CreditCard,
     },
     {
@@ -683,17 +692,17 @@ function Faq() {
             O essencial para você se inscrever tranquilo e chegar pronto para aproveitar a primeira aula.
           </p>
         </div>
-        <AccordionPrimitive.Root type="single" collapsible defaultValue={faqs[0].question} className="divide-y divide-ink/10 border-y border-ink/10" data-reveal>
+        <AccordionPrimitive.Root type="multiple" defaultValue={faqs.map((faq) => faq.question)} className="divide-y divide-ink/10 border-y border-ink/10" data-reveal>
           {faqs.map((faq) => (
             <AccordionPrimitive.Item key={faq.question} value={faq.question}>
               <AccordionPrimitive.Header>
-                <AccordionPrimitive.Trigger className="faq-trigger flex w-full cursor-pointer items-center justify-between gap-6 py-6 text-left text-base font-semibold focus-visible:outline-2 focus-visible:outline-ring sm:text-lg">
+                <AccordionPrimitive.Trigger className="faq-trigger flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 py-5 text-left text-base font-semibold focus-visible:outline-2 focus-visible:outline-ring sm:text-lg">
                   {faq.question}
                   <span className="flex size-8 shrink-0 items-center justify-center"><ChevronDown className="size-4 transition-transform duration-300" /></span>
                 </AccordionPrimitive.Trigger>
               </AccordionPrimitive.Header>
               <AccordionPrimitive.Content className="faq-content overflow-hidden">
-                <p className="max-w-2xl pr-12 pb-6 text-sm leading-7 text-muted-foreground">{faq.answer}</p>
+                <p className="max-w-2xl pr-6 pb-6 text-[15px] leading-7 text-muted-foreground sm:pr-12">{faq.answer}</p>
               </AccordionPrimitive.Content>
             </AccordionPrimitive.Item>
           ))}
@@ -842,20 +851,20 @@ function Index() {
       <FinalCta />
 
       {cartSummary.count > 0 && !cartOpen && (
-        <div className="fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6">
+        <div className="fixed right-4 bottom-4 left-4 z-40 sm:left-auto sm:right-6 sm:bottom-6">
           <Button
             type="button"
             variant="dark"
             size="lg"
             onClick={() => setCartOpen(true)}
-            className="shadow-dialog"
+            className="min-h-12 w-full justify-between shadow-dialog sm:w-auto"
           >
-            <ShoppingBag className="size-4" />
-            <span>
+            <span className="flex items-center gap-2">
+              <ShoppingBag className="size-4 shrink-0" />
               Finalizar ({cartSummary.count} {cartSummary.count === 1 ? "curso" : "cursos"}) ·{" "}
               {formatCurrency(cartSummary.total)}
             </span>
-            <ArrowRight className="size-4" />
+            <ArrowRight className="size-4 shrink-0" />
           </Button>
         </div>
       )}
