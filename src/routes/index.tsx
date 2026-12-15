@@ -195,6 +195,16 @@ function Hero() {
       alt: "Casal dançando tango na Escola de Dança Augusto Bogo",
       objectPosition: "object-top",
     },
+    {
+      src: "/images/casal-hero-2.jpg",
+      alt: "Casal dançando em apresentação da Escola de Dança Augusto Bogo",
+      objectPosition: "object-top",
+    },
+    {
+      src: "/images/casal-hero-3.jpg",
+      alt: "Casal dançando sertanejo na Escola de Dança Augusto Bogo",
+      objectPosition: "object-top",
+    },
   ];
 
   useEffect(() => {
@@ -350,9 +360,8 @@ function CourseCard({
           Até {courseCapacity} alunos · vagas restantes a confirmar
         </div>
         <div className="mt-5">
-          <p className="text-xl font-semibold text-ink">{formatCurrency(course.price)} <span className="text-xs font-normal text-muted-foreground">· aluno novo</span></p>
-          <p className="mt-2 text-sm text-muted-foreground">Aluno regular: <strong className="font-semibold text-ink">{formatCurrency(course.regularPrice)}</strong> com voucher</p>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">Casal: {formatCurrency(course.couplePrice)} · regular {formatCurrency(course.regularCouplePrice)} com voucher</p>
+          <p className="text-xl font-semibold text-ink">{formatCurrency(course.price)} <span className="text-xs font-normal text-muted-foreground">· individual</span></p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">Casal (2 pessoas): <strong className="font-semibold text-ink">{formatCurrency(course.couplePrice)}</strong></p>
         </div>
         {inCart ? (
           <div className="mt-6 flex gap-2">
@@ -529,7 +538,6 @@ function Calendar() {
                       <p className="font-sans text-xl font-semibold">{calendarCourse.time}</p>
                       <p className="mt-1 text-sm font-semibold">{calendarCourse.name}</p>
                       <p className="mt-2 text-xs">{course.meetings} encontros · {formatCurrency(course.price)}</p>
-                      <p className="mt-1 text-xs">Aluno regular: {formatCurrency(course.regularPrice)} com voucher</p>
                     </div>
                   );
                 })}
@@ -641,20 +649,46 @@ function StudentsAndTeam() {
               />
             </div>
             <figcaption className="border-t border-ink/10 px-5 py-4 text-sm text-muted-foreground">
-              Energia de turma cheia e professores presentes em cada encontro.
+              Turmas acolhedoras e acompanhamento próximo da equipe Augusto Bogo.
             </figcaption>
           </figure>
           <figure className="overflow-hidden rounded-sm border border-ink/10 bg-card">
             <div className="aspect-[4/3] overflow-hidden">
               <img
                 src="/images/turma-equipe-2.jpg"
+                alt="Alunos celebrando juntos após a aula na Escola de Dança Augusto Bogo"
+                loading="lazy"
+                className="size-full object-cover object-center"
+              />
+            </div>
+            <figcaption className="border-t border-ink/10 px-5 py-4 text-sm text-muted-foreground">
+              Energia de turma cheia e professores presentes em cada encontro.
+            </figcaption>
+          </figure>
+          <figure className="overflow-hidden rounded-sm border border-ink/10 bg-card">
+            <div className="aspect-[4/3] overflow-hidden">
+              <img
+                src="/images/turma-equipe-3.jpg"
                 alt="Turma de alunos e professores em frente à parede da Escola de Dança Augusto Bogo"
                 loading="lazy"
                 className="size-full object-cover object-center"
               />
             </div>
             <figcaption className="border-t border-ink/10 px-5 py-4 text-sm text-muted-foreground">
-              Turmas pensadas para você evoluir com leveza, do primeiro passo à pista.
+              Ambiente leve para começar do zero e fazer novos amigos.
+            </figcaption>
+          </figure>
+          <figure className="overflow-hidden rounded-sm border border-ink/10 bg-card">
+            <div className="aspect-[4/3] overflow-hidden">
+              <img
+                src="/images/turma-equipe-4.jpg"
+                alt="Alunos praticando dança a dois em frente ao espelho do salão"
+                loading="lazy"
+                className="size-full object-cover object-center"
+              />
+            </div>
+            <figcaption className="border-t border-ink/10 px-5 py-4 text-sm text-muted-foreground">
+              Prática guiada no salão para você ganhar confiança na pista.
             </figcaption>
           </figure>
         </div>

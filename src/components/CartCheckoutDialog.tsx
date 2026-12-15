@@ -14,7 +14,6 @@ import {
   RefreshCw,
   ShieldCheck,
   ShoppingBag,
-  TicketPercent,
   Trash2,
   UserCheck,
   X,
@@ -22,11 +21,7 @@ import {
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  courseCapacity,
-  isRegularStudentVoucher,
-  type EnrollmentSize,
-} from "@/data/vacation-courses";
+import { courseCapacity, type EnrollmentSize } from "@/data/vacation-courses";
 import {
   calculateCartSummary,
   formatCpfCnpj,
@@ -76,10 +71,6 @@ export function CartCheckoutDialog({
   formatCurrency,
 }: CartCheckoutDialogProps) {
   const [step, setStep] = useState<CheckoutStep>("cart");
-  const [voucherInput, setVoucherInput] = useState(voucher);
-  const [voucherStatus, setVoucherStatus] = useState<"idle" | "valid" | "invalid">(
-    isRegularStudentVoucher(voucher) ? "valid" : "idle",
-  );
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -98,12 +89,7 @@ export function CartCheckoutDialog({
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   const [pixCopied, setPixCopied] = useState(false);
 
-  const summary = calculateCartSummary(items, voucher);
-
-  useEffect(() => {
-    setVoucherInput(voucher);
-    setVoucherStatus(isRegularStudentVoucher(voucher) ? "valid" : "idle");
-  }, [voucher]);
+  const summary = calculateCartSummary(items, "");
 
   useEffect(() => {
     if (!open) {
@@ -129,16 +115,6 @@ export function CartCheckoutDialog({
     return () => window.clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, step, checkoutResult?.paymentId, paymentConfirmed]);
-
-  function handleApplyVoucher() {
-    if (isRegularStudentVoucher(voucherInput)) {
-      onVoucherChange(voucherInput.trim().toUpperCase());
-      setVoucherStatus("valid");
-      return;
-    }
-    onVoucherChange("");
-    setVoucherStatus("invalid");
-  }
 
   function validateCustomerStep(): boolean {
     if (name.trim().length < 3) {
@@ -390,73 +366,8 @@ export function CartCheckoutDialog({
                     ))}
                   </ul>
 
-                  <div className="mt-5 border-y border-ink/10 py-4">
-                    <label
-                      htmlFor="cart-regular-voucher"
-                      className="flex items-center gap-2 text-sm font-semibold text-ink"
-                    >
-                      <TicketPercent className="size-4 text-course" />
-                      Voucher de aluno regular
-                    </label>
-                    <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
-                      <input
-                        id="cart-regular-voucher"
-                        value={voucherInput}
-                        onChange={(event) => {
-                          setVoucherInput(event.target.value);
-                          if (event.target.value.trim() === "") {
-                            onVoucherChange("");
-                            setVoucherStatus("idle");
-                          }
-                        }}
-                        autoComplete="off"
-                        spellCheck={false}
-                        placeholder="Código fornecido pela escola"
-                        className="min-h-10 min-w-0 flex-1 rounded-sm border border-ink/15 bg-card px-3 text-sm uppercase outline-none placeholder:normal-case placeholder:text-muted-foreground focus:border-course"
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={handleApplyVoucher}
-                        disabled={voucherInput.trim() === ""}
-                      >
-                        Aplicar voucher
-                      </Button>
-                    </div>
-                    <p
-                      className={cn(
-                        "mt-2 text-xs",
-                        voucherStatus === "invalid"
-                          ? "text-destructive"
-                          : voucherStatus === "valid"
-                            ? "text-course font-semibold"
-                            : "text-muted-foreground",
-                      )}
-                      role="status"
-                      aria-live="polite"
-                    >
-                      {voucherStatus === "valid"
-                        ? "Voucher aplicado! Os valores de aluno regular foram atualizados em todos os cursos."
-                        : voucherStatus === "invalid"
-                          ? "Voucher não reconhecido. Confira o código e tente novamente."
-                          : "Desconto exclusivo para alunos regulares."}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 space-y-1.5 text-sm">
-                    {summary.discount > 0 && (
-                      <>
-                        <div className="flex justify-between text-muted-foreground">
-                          <span>Subtotal</span>
-                          <span>{formatCurrency(summary.subtotal)}</span>
-                        </div>
-                        <div className="flex justify-between font-medium text-course">
-                          <span>Desconto aluno regular</span>
-                          <span>-{formatCurrency(summary.discount)}</span>
-                        </div>
-                      </>
-                    )}
-                    <div className="flex items-baseline justify-between pt-1">
+                  <div className="mt-5 border-t border-ink/10 pt-4 text-sm">
+                    <div className="flex items-baseline justify-between">
                       <span className="font-semibold text-ink">Total ({summary.count} {summary.count === 1 ? "curso" : "cursos"})</span>
                       <span className="text-2xl font-semibold text-ink">{formatCurrency(summary.total)}</span>
                     </div>

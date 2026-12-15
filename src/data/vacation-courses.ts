@@ -259,10 +259,6 @@ export const faqs = [
     answer: "Você pode solicitar reembolso até dois dias antes do início do curso. As condições específicas para faltas ainda serão informadas pela escola antes da abertura das inscrições.",
   },
   {
-    question: "Como funciona o voucher para alunos regulares?",
-    answer: "Na janela de inscrição, escolha individual ou casal e informe o código fornecido pela escola. Nos cursos de Sertanejo/Forró, o valor com voucher é R$ 149,00 individual ou R$ 259,00 para o casal. Nos demais cursos, é R$ 99,00 individual ou R$ 159,00 para o casal. O benefício é exclusivo para alunos regulares.",
-  },
-  {
     question: "Preciso levar um par?",
     answer:
       "Não. Você pode se inscrever sozinho ou sozinha. As atividades são conduzidas para que todos participem e aprendam, sem depender de levar um acompanhante.",
