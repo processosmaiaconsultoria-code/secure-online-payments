@@ -343,24 +343,24 @@ function CourseCard({
       </div>
       <div className="flex flex-1 flex-col p-6 sm:p-8">
         <div>
-          <p className="text-xs font-semibold tracking-wide text-primary uppercase">{levelLabel}</p>
+          <p className="text-xs font-semibold tracking-wide text-course uppercase">{levelLabel}</p>
           <h3 className="mt-2 text-2xl font-semibold leading-tight text-foreground">{course.title}</h3>
         </div>
         <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{course.description}</p>
         <div className="mt-6 grid grid-cols-1 gap-4 border-y border-border py-5 min-[380px]:grid-cols-2">
           <div className="flex gap-2.5">
-            <CalendarDays className="mt-0.5 size-4 shrink-0 text-primary" />
+            <CalendarDays className="mt-0.5 size-4 shrink-0 text-course" />
             <div className="min-w-0">
               <p className="text-sm font-bold">{course.dates}</p>
               <p className="mt-1 text-xs text-muted-foreground">Segunda a quinta</p>
             </div>
           </div>
           <div className="flex gap-2.5">
-            <Clock3 className="mt-0.5 size-4 shrink-0 text-primary" />
+            <Clock3 className="mt-0.5 size-4 shrink-0 text-course" />
             <div className="min-w-0">
               <p className="text-sm font-bold">{course.time}</p>
               <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                <Sparkles className="size-3 text-primary" />
+                <Sparkles className="size-3 text-course" />
                 {course.meetings} encontros
               </p>
             </div>
@@ -384,7 +384,7 @@ function CourseCard({
               <strong className="font-semibold text-foreground">{formatCurrency(course.couplePrice)}</strong>
             </span>
             {coupleSavings > 0 && (
-              <span className="inline-flex items-center rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary">
+              <span className="inline-flex items-center rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">
                 Casal economiza {formatCurrency(coupleSavings)}
               </span>
             )}
@@ -600,9 +600,9 @@ function Calendar() {
               </span>
             </p>
             <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-primary">19h00</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-accent">20h15</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-course/50 bg-course/20 px-2.5 py-0.5 text-blue-300">21h15</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 text-primary-foreground">19h00</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-0.5 text-on-ink">20h15</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-course px-2.5 py-0.5 text-course-foreground">21h15</span>
             </div>
           </div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -612,16 +612,16 @@ function Calendar() {
 
               const timeStyle =
                 calendarCourse.time === "19h00"
-                  ? "border-primary/40 bg-primary/5"
+                  ? "border-primary/60 bg-primary/10"
                   : calendarCourse.time === "20h15"
-                    ? "border-accent/40 bg-accent/5"
-                    : "border-course/50 bg-course/10";
+                    ? "border-ink/20 bg-surface"
+                    : "border-course/30 bg-course/5";
 
               const timeBadge =
                 calendarCourse.time === "19h00"
                   ? "bg-primary text-primary-foreground"
                   : calendarCourse.time === "20h15"
-                    ? "bg-accent text-accent-foreground"
+                    ? "bg-ink text-on-ink"
                     : "bg-course text-course-foreground";
 
               return (
