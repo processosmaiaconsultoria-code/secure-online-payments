@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+
+- Keep the vacation-course catalog and calendar in `src/data/vacation-courses.ts` as the shared source of truth for cards, filters, schedules, and future checkout integration.
