@@ -14,3 +14,5 @@
 
 - [x] Incluir Sertanejo/Forró por R$ 199,00 e capacidade de 30 alunos por turma.
 - [x] Incluir R$ 149,00 nos demais intensivos após confirmação.
+
+- [x] Refinar tipografia, proporções e apresentação sóbria; conferir computador e celular sem alterar regras comerciais.

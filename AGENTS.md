@@ -36,3 +36,5 @@ use the editor.
 - Keep course goal filters in the shared catalog and URL search state so combinations remain consistent and shareable.
 
 - Use flat, subtle card transitions and semantic light surfaces; keep the blue/gray calendar legend separate from global brand accents so course types stay recognizable.
+
+- Use a restrained serif only for main page headings and sans-serif for navigation, cards and controls; keep sizes moderate and decoration minimal to preserve a professional hierarchy.

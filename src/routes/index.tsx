@@ -17,7 +17,6 @@ import {
   Sparkles,
   Users,
   X,
-  Zap,
 } from "lucide-react";
 import { useState } from "react";
 import { useEditorialMotion } from "@/hooks/use-editorial-motion";
@@ -79,11 +78,11 @@ function Brand({ inverse = false }: { inverse?: boolean }) {
       <img
         src={logoAsset.url}
         alt="Monograma A.B"
-        className="size-12 rounded-sm object-cover transition-transform duration-300 group-hover:-rotate-3"
+        className="size-11 shrink-0 rounded-sm object-cover"
       />
       <span className={cn("leading-none", inverse ? "text-on-ink" : "text-ink")}>
-        <span className="block font-display text-xl tracking-wide">AUGUSTO BOGO</span>
-        <span className={cn("mt-1 block text-[10px] font-bold tracking-[0.18em]", inverse ? "text-on-ink-muted" : "text-muted-foreground")}>
+        <span className="block font-sans text-lg font-semibold tracking-[0.035em]">AUGUSTO BOGO</span>
+        <span className={cn("mt-1 block text-[10px] font-medium tracking-[0.08em]", inverse ? "text-on-ink-muted" : "text-muted-foreground")}>
           ESCOLA DE DANÇA · LONDRINA/PR
         </span>
       </span>
@@ -153,14 +152,14 @@ function Header() {
 function Hero() {
   return (
     <section id="inicio" className="overflow-hidden bg-surface text-ink">
-      <div className="page-shell grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
+      <div className="page-shell grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20 lg:py-20">
         <div className="min-w-0">
           <div className="hero-enter flex items-center gap-3">
             <span className="h-px w-9 bg-ink/40" />
             <p className="eyebrow text-muted-foreground">CURSOS DE FÉRIAS 2027 · LONDRINA/PR</p>
           </div>
           <h1 className="hero-enter hero-delay-1 hero-title mt-7">
-            Neste verão,<br />a pista também<br />é <em>seu lugar.</em>
+            Neste verão,<br />a pista também<br />é seu lugar.
           </h1>
           <p className="hero-enter hero-delay-2 mt-7 max-w-lg text-base leading-8 text-muted-foreground sm:text-lg">
             Descubra o prazer de dançar na Augusto Bogo. Quatro encontros para começar ou explorar um novo ritmo — sem precisar de par ou experiência nas turmas iniciantes.
@@ -177,12 +176,12 @@ function Hero() {
           <p className="mt-4 text-xs leading-5 text-muted-foreground">Inscrições em preparação. Cursos a partir de R$ 149,00; disponibilidade divulgada antes da abertura.</p>
         </div>
         <figure className="hero-image-enter relative mx-auto w-full max-w-xl">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-t-[10rem] rounded-b-2xl">
+          <div className="relative aspect-[5/6] overflow-hidden rounded-sm">
             <img src={heroAsset.url} alt="Casal dançando em um salão iluminado" fetchPriority="high" width={1024} height={1536} className="size-full object-cover object-center" />
           </div>
           <figcaption className="mt-5 flex items-center justify-between gap-5 border-b border-ink/10 pb-5">
-            <p className="font-display text-xl italic">Um novo ritmo. Uma boa lembrança.</p>
-            <span className="shrink-0 rounded-full bg-primary px-3 py-2 text-[10px] font-bold tracking-wide text-primary-foreground">4 ENCONTROS</span>
+            <p className="text-sm text-muted-foreground">Um novo ritmo. Uma boa lembrança.</p>
+            <span className="shrink-0 text-xs font-semibold text-ink">4 ENCONTROS</span>
           </figcaption>
         </figure>
       </div>
@@ -200,23 +199,23 @@ function Modalities() {
             <h2 className="section-title mt-4">Dança para começar.<br />E para continuar.</h2>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
-            <article className="group rounded-2xl bg-course p-7 text-course-foreground transition-transform duration-400 ease-out hover:-translate-y-0.5 sm:p-8">
+            <article className="border-t-2 border-course py-6 text-ink">
               <div className="flex items-center justify-between">
-                <Zap className="size-7" />
-                <span className="rounded-full border border-course-foreground/30 px-3 py-1 text-[10px] font-bold tracking-widest">AZUL</span>
+                <span className="size-2 bg-course" aria-hidden="true" />
+                <span className="text-xs font-medium text-course">AZUL</span>
               </div>
-              <h3 className="mt-10 font-display text-3xl leading-tight">Cursos de Férias</h3>
-              <p className="mt-4 text-sm leading-relaxed text-course-foreground/85">
+              <h3 className="mt-5 text-xl font-semibold leading-tight">Cursos de Férias</h3>
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
                 Intensivos extras de segunda a quinta. Quatro aulas na mesma semana para aprender ou destravar um ritmo.
               </p>
-              <p className="mt-6 border-t border-course-foreground/20 pt-5 text-xs font-bold tracking-wider">4 ENCONTROS · SEG A QUI</p>
+              <p className="mt-6 border-t border-ink/10 pt-5 text-xs font-bold tracking-wider">4 ENCONTROS · SEG A QUI</p>
             </article>
-            <article className="rounded-2xl bg-regular p-7 text-regular-foreground sm:p-8">
+            <article className="border-t-2 border-regular-strong py-6 text-regular-foreground">
               <div className="flex items-center justify-between">
-                <CalendarDays className="size-7" />
-                <span className="rounded-full border border-ink/15 px-3 py-1 text-[10px] font-bold tracking-widest">CINZA</span>
+                <span className="size-2 bg-regular-strong" aria-hidden="true" />
+                <span className="text-xs font-medium text-muted-foreground">CINZA</span>
               </div>
-              <h3 className="mt-10 font-display text-3xl leading-tight">Aulas Regulares</h3>
+              <h3 className="mt-5 text-xl font-semibold leading-tight">Aulas Regulares</h3>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
                 Modelo especial de férias para alunos e praticantes manterem a evolução durante o verão.
               </p>
@@ -231,9 +230,9 @@ function Modalities() {
 
 function CourseCard({ course, onSelect }: { course: Course; onSelect: (course: Course) => void }) {
   return (
-    <article className="course-card group flex h-full flex-col overflow-hidden rounded-2xl border border-course/15 bg-card">
+    <article className="course-card group flex h-full flex-col overflow-hidden rounded-sm border border-course/20 bg-card">
       <div className="flex items-center justify-between bg-course px-6 py-4 text-course-foreground">
-        <span className="text-xs font-black tracking-[0.16em]">{course.weekLabel.toUpperCase()}</span>
+        <span className="text-xs font-semibold tracking-[0.06em]">{course.weekLabel}</span>
         <span className="flex items-center gap-1.5 text-xs font-semibold">
           <span className="size-1.5 rounded-full bg-course-foreground/70" />
           Em preparação
@@ -242,12 +241,9 @@ function CourseCard({ course, onSelect }: { course: Course; onSelect: (course: C
       <div className="flex flex-1 flex-col p-6 sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold tracking-wider text-course uppercase">{course.level}</p>
-            <h3 className="mt-2 font-display text-[1.9rem] leading-[1.15] text-ink">{course.title}</h3>
+            <p className="text-sm font-medium text-course">{course.level}</p>
+            <h3 className="mt-2 text-2xl font-semibold leading-tight text-ink">{course.title}</h3>
           </div>
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-course transition-transform duration-300 group-hover:rotate-12">
-            <Sparkles className="size-5" />
-          </span>
         </div>
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{course.description}</p>
         <div className="mt-6 grid grid-cols-2 gap-4 border-y border-ink/10 py-5">
@@ -270,7 +266,7 @@ function CourseCard({ course, onSelect }: { course: Course; onSelect: (course: C
           <Users className="size-4 text-course" />
           Até {courseCapacity} alunos · vagas restantes a confirmar
         </div>
-        <p className="mt-5 text-sm font-semibold text-ink">{course.price === undefined ? "Valor a confirmar" : course.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} <span className="block mt-1 text-xs font-normal text-muted-foreground">Intensivo de 4 encontros</span></p>
+        <p className="mt-5 text-xl font-semibold text-ink">{course.price === undefined ? "Valor a confirmar" : course.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} <span className="block mt-1 text-xs font-normal text-muted-foreground">Intensivo de 4 encontros</span></p>
         <Button variant="dark" className="mt-6 w-full" onClick={() => onSelect(course)}>
           Ver inscrição
           <ArrowRight className="size-4" />
@@ -306,7 +302,7 @@ function Courses({ onSelect }: { onSelect: (course: Course) => void }) {
                 aria-pressed={activeWeek === filter.value}
                 onClick={() => void navigate({ search: (previous) => ({ ...previous, semana: filter.value || undefined }), resetScroll: false })}
                 className={cn(
-                  "min-h-10 cursor-pointer rounded-full border px-4 text-xs font-bold transition-colors",
+                  "min-h-10 cursor-pointer rounded-sm border px-4 text-sm font-medium transition-colors",
                   activeWeek === filter.value
                     ? "border-ink bg-ink text-on-ink"
                     : "border-ink/15 bg-card text-muted-foreground hover:border-ink/40 hover:text-ink",
@@ -325,8 +321,8 @@ function Courses({ onSelect }: { onSelect: (course: Course) => void }) {
           ].map((choice) => (
             <button key={choice.goal} type="button" aria-pressed={activeGoal === choice.goal}
               onClick={() => void navigate({ search: (previous) => ({ ...previous, objetivo: choice.goal === "todos" ? undefined : choice.goal }), resetScroll: false })}
-              className={cn("decision-card cursor-pointer rounded-xl border p-6 text-left", activeGoal === choice.goal ? "border-ink/40 bg-card" : "border-ink/10 bg-background/60 hover:border-ink/30")}>
-              <span className="flex items-center justify-between gap-3 font-display text-xl">{choice.title}<ArrowUpRight className="size-4 shrink-0" /></span>
+              className={cn("decision-card cursor-pointer border-t border-b px-0 py-5 text-left", activeGoal === choice.goal ? "border-ink/40 bg-card" : "border-ink/10 bg-background/60 hover:border-ink/30")}>
+              <span className="flex items-center justify-between gap-3 text-lg font-semibold">{choice.title}<ArrowUpRight className="size-4 shrink-0" /></span>
               <span className="mt-3 block text-sm leading-6 text-muted-foreground">{choice.text}</span>
             </button>
           ))}
@@ -336,7 +332,7 @@ function Courses({ onSelect }: { onSelect: (course: Course) => void }) {
           {courseGoals.map((goal) => (
             <button key={goal.value} type="button" aria-pressed={activeGoal === goal.value}
               onClick={() => void navigate({ search: (previous) => ({ ...previous, objetivo: goal.value === "todos" ? undefined : goal.value }), resetScroll: false })}
-              className={cn("goal-filter min-h-11 cursor-pointer rounded-full border px-4 text-xs font-bold", activeGoal === goal.value ? "border-course bg-course text-course-foreground" : "border-ink/15 bg-card text-muted-foreground hover:border-course hover:text-course")}>
+              className={cn("goal-filter min-h-11 cursor-pointer rounded-sm border px-4 text-sm font-medium", activeGoal === goal.value ? "border-course bg-course text-course-foreground" : "border-ink/15 bg-card text-muted-foreground hover:border-course hover:text-course")}>
               {goal.label}
             </button>
           ))}
@@ -348,7 +344,7 @@ function Courses({ onSelect }: { onSelect: (course: Course) => void }) {
           ))}
         </div>
         {visibleCourses.length === 0 && (
-          <div className="mt-6 rounded-2xl border border-ink/10 bg-card p-8 text-center">
+          <div className="mt-6 rounded-sm border border-ink/10 bg-card p-8 text-center">
             <p className="font-bold">Nenhum curso com essa combinação.</p>
             <p className="mt-2 text-sm text-muted-foreground">Experimente outra semana ou veja todos os objetivos.</p>
             <Button variant="outline" className="mt-4" onClick={() => void navigate({ search: (previous) => ({ ...previous, semana: undefined, objetivo: undefined }), resetScroll: false })}>Ver todos os cursos</Button>
@@ -397,7 +393,7 @@ function Calendar() {
               aria-selected={activeWeek === index}
               onClick={() => void navigate({ search: (previous) => ({ ...previous, calendario: index || undefined }), resetScroll: false })}
               className={cn(
-                "cursor-pointer rounded-xl border px-4 py-4 text-left transition-colors",
+                "cursor-pointer rounded-sm border px-4 py-4 text-left transition-colors",
                 activeWeek === index
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-ink/10 bg-card text-ink hover:border-ink/40",
@@ -409,13 +405,13 @@ function Calendar() {
           ))}
         </div>
 
-        <div key={activeWeek} className="filter-results mt-5 overflow-hidden rounded-2xl border border-ink/10 bg-card" role="tabpanel">
+        <div key={activeWeek} className="filter-results mt-5 overflow-hidden rounded-sm border border-ink/10 bg-card" role="tabpanel">
           <div className="grid lg:grid-cols-[0.8fr_1.2fr]">
             <div className="bg-course p-6 text-course-foreground sm:p-8">
-              <p className="text-xs font-black tracking-[0.16em]">CURSOS DE FÉRIAS · SEG A QUI</p>
+              <p className="text-xs font-semibold tracking-[0.06em]">CURSOS DE FÉRIAS · SEG A QUI</p>
               <div className="mt-6 space-y-3">
                 {selectedWeek.courses.map((course) => (
-                  <div key={`${course.time}-${course.name}`} className="rounded-xl border border-course-foreground/20 bg-course-strong/45 p-4">
+                  <div key={`${course.time}-${course.name}`} className="rounded-sm border border-course-foreground/20 bg-course-strong/45 p-4">
                     <p className="font-sans text-xl font-semibold">{course.time}</p>
                     <p className="mt-1 text-sm font-semibold">{course.name}</p>
                   </div>
@@ -423,15 +419,15 @@ function Calendar() {
               </div>
             </div>
             <div className="p-6 sm:p-8">
-              <p className="text-xs font-black tracking-[0.16em] text-muted-foreground">AULAS REGULARES · MODELO ESPECIAL</p>
+              <p className="text-xs font-semibold tracking-[0.06em] text-muted-foreground">AULAS REGULARES · MODELO ESPECIAL</p>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {regularSchedule.map((day) => (
-                  <div key={day.day} className="rounded-xl bg-regular p-4 text-regular-foreground">
-                    <p className="border-b border-ink/10 pb-3 text-xs font-black tracking-widest">{day.day}</p>
+                  <div key={day.day} className="rounded-sm bg-regular p-4 text-regular-foreground">
+                    <p className="border-b border-ink/10 pb-3 text-xs font-semibold tracking-wide">{day.day}</p>
                     <div className="mt-3 space-y-3">
                       {day.classes.map((item) => (
                         <div key={`${day.day}-${item.time}`} className="flex gap-3">
-                          <span className="shrink-0 text-xs font-black text-muted-foreground">{item.time}</span>
+                          <span className="shrink-0 text-xs font-semibold text-muted-foreground">{item.time}</span>
                           <span className="text-xs font-semibold leading-relaxed">{item.name}</span>
                         </div>
                       ))}
@@ -443,7 +439,7 @@ function Calendar() {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col gap-4 rounded-xl border border-ink/10 bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-4 rounded-sm border border-ink/10 bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground"><strong className="text-ink">08 a 11/02:</strong> recesso de Carnaval.</p>
           <p className="text-sm text-muted-foreground"><strong className="text-ink">15/02:</strong> retomada das Aulas Regulares.</p>
         </div>
@@ -486,14 +482,14 @@ function HowItWorks() {
             Durante as férias não há recepção presencial. Você resolve a inscrição sozinho, no seu tempo.
           </p>
         </div>
-        <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-ink/15 bg-ink/15 md:grid-cols-3">
+        <div className="mt-12 grid gap-px overflow-hidden rounded-sm border border-ink/15 bg-ink/15 md:grid-cols-3">
           {steps.map((step) => (
             <article key={step.number} className="bg-surface p-7 sm:p-9">
               <div className="flex items-center justify-between">
-                <span className="font-display text-6xl opacity-25">{step.number}</span>
-                <step.icon className="size-7" />
+                <span className="text-sm font-semibold text-muted-foreground">{step.number}</span>
+                <step.icon className="size-5 text-muted-foreground" />
               </div>
-              <h3 className="mt-10 font-display text-3xl">{step.title}</h3>
+              <h3 className="mt-6 text-xl font-semibold">{step.title}</h3>
               <p className="mt-3 text-sm leading-relaxed opacity-75">{step.text}</p>
             </article>
           ))}
@@ -518,9 +514,9 @@ function Faq() {
           {faqs.map((faq) => (
             <AccordionPrimitive.Item key={faq.question} value={faq.question}>
               <AccordionPrimitive.Header>
-                <AccordionPrimitive.Trigger className="faq-trigger flex w-full cursor-pointer items-center justify-between gap-6 py-6 text-left text-base font-bold focus-visible:outline-2 focus-visible:outline-ring sm:text-lg">
+                <AccordionPrimitive.Trigger className="faq-trigger flex w-full cursor-pointer items-center justify-between gap-6 py-6 text-left text-base font-semibold focus-visible:outline-2 focus-visible:outline-ring sm:text-lg">
                   {faq.question}
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface"><ChevronDown className="size-4 transition-transform duration-300" /></span>
+                  <span className="flex size-8 shrink-0 items-center justify-center"><ChevronDown className="size-4 transition-transform duration-300" /></span>
                 </AccordionPrimitive.Trigger>
               </AccordionPrimitive.Header>
               <AccordionPrimitive.Content className="faq-content overflow-hidden">
@@ -541,10 +537,10 @@ function FinalCta() {
     <>
       <section className="bg-surface py-16 sm:py-20">
         <div className="page-shell">
-          <div className="relative overflow-hidden rounded-3xl border border-ink/10 bg-card px-6 py-12 text-ink sm:px-12 sm:py-16 lg:px-16">
+          <div className="relative overflow-hidden rounded-sm border border-ink/10 bg-card px-6 py-12 text-ink sm:px-12 sm:py-16 lg:px-16">
             <div className="relative z-10 max-w-3xl">
               <p className="eyebrow">SEU PRÓXIMO PASSO COMEÇA AQUI</p>
-              <h2 className="section-title mt-5">O verão passa.<br /><em>A dança fica.</em></h2>
+              <h2 className="section-title mt-5">O verão passa.<br />A dança fica.</h2>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
                 Escolha seu ritmo e transforme quatro dias de férias em uma experiência para levar para todas as pistas.
               </p>
@@ -552,13 +548,7 @@ function FinalCta() {
                 <a href="#cursos">Escolher meu curso <ArrowRight className="size-5" /></a>
               </Button>
             </div>
-            <img
-              src={logoAsset.url}
-              alt=""
-              aria-hidden="true"
-              loading="lazy" width={320} height={320}
-              className="absolute -right-16 -bottom-20 hidden w-80 rotate-[-12deg] opacity-10 lg:block"
-            />
+
           </div>
         </div>
       </section>
@@ -592,21 +582,21 @@ function CheckoutDialog({ course, onClose }: { course: Course | null; onClose: (
     <Dialog.Root open={course !== null} onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/75 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-card p-6 shadow-dialog outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95 sm:p-8">
+        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-sm bg-card p-6 shadow-dialog outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95 sm:p-8">
           {course && (
             <>
               <div className="flex items-start justify-between gap-6">
-                <span className="rounded-full bg-course px-3 py-1.5 text-[10px] font-black tracking-widest text-course-foreground">INSCRIÇÃO ONLINE</span>
+                <span className="rounded-sm bg-course px-3 py-1.5 text-[10px] font-semibold tracking-wide text-course-foreground">INSCRIÇÃO ONLINE</span>
                 <Dialog.Close asChild>
                   <Button variant="ghost" size="icon" aria-label="Fechar inscrição"><X className="size-5" /></Button>
                 </Dialog.Close>
               </div>
-              <Dialog.Title className="mt-5 font-display text-4xl leading-tight">{course.title}</Dialog.Title>
+              <Dialog.Title className="mt-5 text-3xl font-semibold leading-tight">{course.title}</Dialog.Title>
               <Dialog.Description className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 {course.weekLabel} · {course.dates} · {course.time}<br />4 encontros, de segunda a quinta. Até {courseCapacity} alunos.
                 {course.price !== undefined && <span className="mt-2 block font-semibold text-ink">{course.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>}
               </Dialog.Description>
-              <div className="mt-6 rounded-xl bg-surface p-5">
+              <div className="mt-6 rounded-sm bg-surface p-5">
                 <p className="flex items-center gap-2 text-sm font-bold"><ShieldCheck className="size-5 text-course" /> Checkout em configuração</p>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                   A inscrição será liberada quando os pagamentos e as condições de inscrição estiverem prontos. Nenhum pagamento foi realizado.
