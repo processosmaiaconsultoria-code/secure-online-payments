@@ -25,6 +25,12 @@ import { useEditorialMotion } from "@/hooks/use-editorial-motion";
 import heroAsset from "@/assets/bogo-dance-hero.png.asset.json";
 import logoAsset from "@/assets/bogo-logo.png.asset.json";
 import { CartCheckoutDialog } from "@/components/CartCheckoutDialog";
+import {
+  COMPANY_LEGAL_INFO,
+  LegalModal,
+  PrivacyNoticeBanner,
+  type LegalDocumentType,
+} from "@/components/LegalDialogs";
 import { SHOW_TESTIMONIALS, Testimonials } from "@/components/Testimonials";
 import { Button } from "@/components/ui/button";
 import {
@@ -1013,7 +1019,7 @@ function Faq() {
   );
 }
 
-function FinalCta() {
+function FinalCta({ onOpenLegal }: { onOpenLegal: (type: "privacy" | "terms") => void }) {
   const mapsUrl = "https://maps.app.goo.gl/q3ec2GNT26tfZivP7";
 
   return (
@@ -1080,7 +1086,25 @@ function FinalCta() {
                 <span>Facebook</span>
               </a>
             </div>
-            <p className="mt-4 text-[11px] text-muted-foreground/80">© {new Date().getFullYear()} Escola de Dança Augusto Bogo</p>
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs md:justify-end">
+              <button
+                type="button"
+                onClick={() => onOpenLegal("privacy")}
+                className="cursor-pointer font-semibold text-muted-foreground underline underline-offset-4 hover:text-course"
+              >
+                Política de Privacidade (LGPD)
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenLegal("terms")}
+                className="cursor-pointer font-semibold text-muted-foreground underline underline-offset-4 hover:text-course"
+              >
+                Termos de Inscrição
+              </button>
+            </div>
+            <p className="mt-3 text-[11px] text-muted-foreground/80">
+              © {new Date().getFullYear()} {COMPANY_LEGAL_INFO.name} · CNPJ {COMPANY_LEGAL_INFO.cnpj}
+            </p>
           </div>
         </div>
       </footer>
@@ -1092,6 +1116,7 @@ function Index() {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [voucher, setVoucher] = useState("");
   const [cartOpen, setCartOpen] = useState(false);
+  const [legalDoc, setLegalDoc] = useState<LegalDocumentType>(null);
   const motionRef = useEditorialMotion();
 
   useEffect(() => {
@@ -1131,7 +1156,8 @@ function Index() {
     "@graph": [
       {
         "@type": "LocalBusiness",
-        name: "Escola de Dança Augusto Bogo",
+        name: COMPANY_LEGAL_INFO.name,
+        taxID: COMPANY_LEGAL_INFO.cnpj,
         address: {
           "@type": "PostalAddress",
           streetAddress: "R. Belo Horizonte, 110 - Centro",
@@ -1189,7 +1215,9 @@ function Index() {
       <StudentsAndTeam />
       {SHOW_TESTIMONIALS && <Testimonials />}
       <Faq />
-      <FinalCta />
+      <FinalCta onOpenLegal={setLegalDoc} />
+
+      <PrivacyNoticeBanner onOpenPrivacy={() => setLegalDoc("privacy")} />
 
       {/* Mobile fixed bottom bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 backdrop-blur-md md:hidden">
@@ -1244,7 +1272,10 @@ function Index() {
         onRemoveItem={handleRemoveItem}
         onClearCart={handleClearCart}
         formatCurrency={formatCurrency}
+        onOpenLegal={setLegalDoc}
       />
+
+      <LegalModal documentType={legalDoc} onClose={() => setLegalDoc(null)} />
     </main>
   );
 }

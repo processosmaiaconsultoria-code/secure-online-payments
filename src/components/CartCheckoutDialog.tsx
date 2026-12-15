@@ -50,6 +50,7 @@ type CartCheckoutDialogProps = {
   onRemoveItem: (courseId: string) => void;
   onClearCart: () => void;
   formatCurrency: (value: number) => string;
+  onOpenLegal?: (type: "privacy" | "terms") => void;
 };
 
 const stepLabels: Array<{ id: CheckoutStep; label: string; number: number }> = [
@@ -69,6 +70,7 @@ export function CartCheckoutDialog({
   onRemoveItem,
   onClearCart,
   formatCurrency,
+  onOpenLegal,
 }: CartCheckoutDialogProps) {
   const [step, setStep] = useState<CheckoutStep>("cart");
 
@@ -77,6 +79,7 @@ export function CartCheckoutDialog({
   const [mobilePhone, setMobilePhone] = useState("");
   const [cpfCnpj, setCpfCnpj] = useState("");
   const [partnerName, setPartnerName] = useState("");
+  const [lgpdAccepted, setLgpdAccepted] = useState(false);
   const [customerError, setCustomerError] = useState("");
 
   const [billingType, setBillingType] = useState<AsaasBillingType>("PIX");
@@ -132,6 +135,10 @@ export function CartCheckoutDialog({
     }
     if (!isValidCpfCnpj(cpfCnpj)) {
       setCustomerError("Informe um CPF ou CNPJ válido (obrigatório para emissão da cobrança).");
+      return false;
+    }
+    if (!lgpdAccepted) {
+      setCustomerError("Confirme a ciência da Política de Privacidade (LGPD) e dos Termos de Inscrição.");
       return false;
     }
     setCustomerError("");
@@ -459,7 +466,7 @@ export function CartCheckoutDialog({
                     className="mt-1.5 min-h-11 w-full rounded-sm border border-ink/15 bg-background px-3 text-sm outline-none focus:border-course"
                   />
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Exigido pelo Asaas para emissão da cobrança e confirmação automática.
+                    Exigido para emissão da cobrança bancária (Pix, cartão ou boleto) e confirmação automática, conforme LGPD.
                   </p>
                 </div>
 
@@ -478,6 +485,36 @@ export function CartCheckoutDialog({
                     />
                   </div>
                 )}
+
+                <div className="sm:col-span-2">
+                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-surface p-3.5 text-xs leading-relaxed text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={lgpdAccepted}
+                      onChange={(e) => setLgpdAccepted(e.target.checked)}
+                      className="mt-0.5 size-4 shrink-0 accent-course"
+                    />
+                    <span>
+                      Li e concordo com a{" "}
+                      <button
+                        type="button"
+                        onClick={() => onOpenLegal?.("privacy")}
+                        className="cursor-pointer font-semibold text-foreground underline underline-offset-4 hover:text-course"
+                      >
+                        Política de Privacidade (LGPD)
+                      </button>{" "}
+                      e os{" "}
+                      <button
+                        type="button"
+                        onClick={() => onOpenLegal?.("terms")}
+                        className="cursor-pointer font-semibold text-foreground underline underline-offset-4 hover:text-course"
+                      >
+                        Termos de Inscrição
+                      </button>
+                      , autorizando o tratamento dos meus dados para emissão da cobrança e gestão da minha vaga.
+                    </span>
+                  </label>
+                </div>
               </div>
 
               {customerError && (
