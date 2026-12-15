@@ -8,11 +8,15 @@ export type Course = {
   time: string;
   level: string;
   description: string;
+  price?: number;
 };
+
+export const courseCapacity = 30;
 
 export const courses: Course[] = [
   {
     id: "sertanejo-forro-semana-1",
+    price: 199,
     title: "Sertanejo / Forró",
     shortTitle: "Sertanejo / Forró",
     week: 1,
@@ -24,6 +28,7 @@ export const courses: Course[] = [
   },
   {
     id: "bugio-semana-1",
+    price: 149,
     title: "Ritmos Gaúchos — Bugio",
     shortTitle: "Bugio",
     week: 1,
@@ -35,6 +40,7 @@ export const courses: Course[] = [
   },
   {
     id: "bolero-semana-2",
+    price: 149,
     title: "Bolero",
     shortTitle: "Bolero",
     week: 2,
@@ -46,6 +52,7 @@ export const courses: Course[] = [
   },
   {
     id: "discoteca-semana-2",
+    price: 149,
     title: "Discoteca",
     shortTitle: "Discoteca",
     week: 2,
@@ -57,6 +64,7 @@ export const courses: Course[] = [
   },
   {
     id: "samba-gafieira-semana-3",
+    price: 149,
     title: "Samba de Gafieira",
     shortTitle: "Samba de Gafieira",
     week: 3,
@@ -68,6 +76,7 @@ export const courses: Course[] = [
   },
   {
     id: "zouk-semana-3",
+    price: 149,
     title: "Zouk",
     shortTitle: "Zouk",
     week: 3,
@@ -79,6 +88,7 @@ export const courses: Course[] = [
   },
   {
     id: "tango-semana-4",
+    price: 149,
     title: "Tango",
     shortTitle: "Tango",
     week: 4,
@@ -90,6 +100,7 @@ export const courses: Course[] = [
   },
   {
     id: "samba-no-pe-semana-4",
+    price: 149,
     title: "Samba no Pé",
     shortTitle: "Samba no Pé",
     week: 4,
@@ -185,6 +196,10 @@ export const regularSchedule = [
 
 export const faqs = [
   {
+    question: "Como funcionam reembolso e faltas?",
+    answer: "Você pode solicitar reembolso até dois dias antes do início do curso. As condições específicas para faltas ainda serão informadas pela escola antes da abertura das inscrições.",
+  },
+  {
     question: "Preciso levar um par?",
     answer:
       "Não. Você pode se inscrever sozinho ou sozinha. As atividades são conduzidas para que todos participem e aprendam, sem depender de levar um acompanhante.",
@@ -212,7 +227,7 @@ export const faqs = [
   {
     question: "O pagamento online é seguro?",
     answer:
-      "O checkout é processado por uma plataforma de pagamentos especializada, com conexão criptografada. Os dados completos do seu cartão não ficam armazenados pela escola.",
+      "As inscrições online ainda estão em preparação e nenhum pagamento é processado nesta página. A forma de pagamento e as condições serão apresentadas antes de você concluir a inscrição.",
   },
   {
     question: "O que devo vestir e levar?",

@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { calendarWeeks, courses, filterCourses } from "@/data/vacation-courses";
+import { calendarWeeks, courseCapacity, courses, filterCourses } from "@/data/vacation-courses";
 
 describe("Cursos de Férias 2027", () => {
+  it("define a inscrição de Sertanejo/Forró em 199 reais", () => {
+    expect(courses.find((course) => course.id === "sertanejo-forro-semana-1")?.price).toBe(199);
+  });
+
+  it("define a inscrição dos sete demais intensivos em 149 reais", () => {
+    expect(courses.filter((course) => course.id !== "sertanejo-forro-semana-1").map((course) => course.price)).toEqual([149, 149, 149, 149, 149, 149, 149]);
+  });
+
+  it("limita a capacidade de cada turma a 30 alunos", () => {
+    expect(courseCapacity).toBe(30);
+  });
+
   it("seleciona as turmas iniciantes para começar do zero", () => {
     expect(filterCourses(0, "comecar").map((course) => course.shortTitle)).toEqual(["Sertanejo / Forró", "Bolero", "Samba de Gafieira"]);
   });

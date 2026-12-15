@@ -34,3 +34,5 @@ use the editor.
 - Keep the vacation-course catalog and calendar in `src/data/vacation-courses.ts` as the shared source of truth for cards, filters, schedules, and future checkout integration.
 - Keep editorial scroll choreography in `use-editorial-motion.ts`, progressively enhanced and disabled for reduced motion, so SSR content remains readable.
 - Keep course goal filters in the shared catalog and URL search state so combinations remain consistent and shareable.
+
+- Use flat, subtle card transitions and semantic light surfaces; keep the blue/gray calendar legend separate from global brand accents so course types stay recognizable.
