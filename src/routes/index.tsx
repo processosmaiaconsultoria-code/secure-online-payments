@@ -15,6 +15,7 @@ import {
   Menu,
   ShieldCheck,
   Sparkles,
+  TicketPercent,
   Users,
   X,
 } from "lucide-react";
@@ -28,10 +29,14 @@ import {
   calendarWeeks,
   courseCapacity,
   courseGoals,
+  courses,
   filterCourses,
   faqs,
+  getEnrollmentPrice,
+  isRegularStudentVoucher,
   regularSchedule,
   type Course,
+  type EnrollmentSize,
 } from "@/data/vacation-courses";
 import { cn } from "@/lib/utils";
 
@@ -47,13 +52,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Aprenda a dançar em 4 dias nos Cursos de Férias 2027 da Escola de Dança Augusto Bogo, em Londrina. Turmas de 11/01 a 04/02, sem precisar de par.",
+          "Aprenda a dançar nos Cursos de Férias 2027 da Escola de Dança Augusto Bogo, em Londrina. Cursos de 4 ou 8 encontros, de 11/01 a 04/02, sem precisar de par.",
       },
       { property: "og:title", content: "Cursos de Férias 2027 | Augusto Bogo" },
       {
         property: "og:description",
         content:
-          "Quatro dias para aprender um ritmo e entrar na pista com confiança. Inscrições online em Londrina/PR.",
+          "Cursos de 4 ou 8 encontros para aprender um ritmo e entrar na pista com confiança. Inscrições online em Londrina/PR.",
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: heroAsset.url },
@@ -63,6 +68,10 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
+
+function formatCurrency(value: number) {
+  return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
 
 const weekFilters = [
   { value: 0, label: "Todos os cursos" },
@@ -162,7 +171,7 @@ function Hero() {
             Neste verão,<br />a pista também<br />é seu lugar.
           </h1>
           <p className="hero-enter hero-delay-2 mt-7 max-w-lg text-base leading-8 text-muted-foreground sm:text-lg">
-            Descubra o prazer de dançar na Augusto Bogo. Quatro encontros para começar ou explorar um novo ritmo — sem precisar de par ou experiência nas turmas iniciantes.
+            Descubra o prazer de dançar na Augusto Bogo. Cursos de quatro ou oito encontros para começar ou explorar um novo ritmo — sem precisar de par ou experiência nas turmas iniciantes.
           </p>
           <p className="hero-enter hero-delay-2 mt-5 flex items-center gap-2 text-sm font-semibold"><CalendarDays className="size-4" />11 de janeiro a 04 de fevereiro de 2027</p>
           <div className="hero-enter hero-delay-3 mt-8">
@@ -173,7 +182,7 @@ function Hero() {
               <span key={item} className="flex items-center gap-2"><Check className="size-3.5 text-ink" />{item}</span>
             ))}
           </div>
-          <p className="mt-4 text-xs leading-5 text-muted-foreground">Inscrições em preparação. Cursos a partir de R$ 149,00; disponibilidade divulgada antes da abertura.</p>
+          <p className="mt-4 text-xs leading-5 text-muted-foreground">Inscrições em preparação. Alunos novos: valores a partir de R$ 149,00; alunos regulares: a partir de R$ 99,00 com voucher. Disponibilidade divulgada antes da abertura.</p>
         </div>
         <figure className="hero-image-enter relative mx-auto w-full max-w-xl">
           <div className="relative aspect-[5/6] overflow-hidden rounded-sm">
@@ -181,7 +190,7 @@ function Hero() {
           </div>
           <figcaption className="mt-5 flex items-center justify-between gap-5 border-b border-ink/10 pb-5">
             <p className="text-sm text-muted-foreground">Um novo ritmo. Uma boa lembrança.</p>
-            <span className="shrink-0 text-xs font-semibold text-ink">4 ENCONTROS</span>
+            <span className="shrink-0 text-xs font-semibold text-ink">4 OU 8 ENCONTROS</span>
           </figcaption>
         </figure>
       </div>
@@ -206,9 +215,9 @@ function Modalities() {
               </div>
               <h3 className="mt-5 text-xl font-semibold leading-tight">Cursos de Férias</h3>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                Intensivos extras de segunda a quinta. Quatro aulas na mesma semana para aprender ou destravar um ritmo.
+                Intensivos extras de segunda a quinta. Quatro ou oito encontros para aprender ou destravar um ritmo.
               </p>
-              <p className="mt-6 border-t border-ink/10 pt-5 text-xs font-bold tracking-wider">4 ENCONTROS · SEG A QUI</p>
+              <p className="mt-6 border-t border-ink/10 pt-5 text-xs font-bold tracking-wider">4 OU 8 ENCONTROS · SEG A QUI</p>
             </article>
             <article className="border-t-2 border-regular-strong py-6 text-regular-foreground">
               <div className="flex items-center justify-between">
@@ -258,7 +267,7 @@ function CourseCard({ course, onSelect }: { course: Course; onSelect: (course: C
             <Clock3 className="mt-0.5 size-4 shrink-0 text-course" />
             <div>
               <p className="text-sm font-bold">{course.time}</p>
-              <p className="mt-1 text-xs text-muted-foreground">4 encontros</p>
+              <p className="mt-1 text-xs text-muted-foreground">{course.meetings} encontros</p>
             </div>
           </div>
         </div>
@@ -266,7 +275,11 @@ function CourseCard({ course, onSelect }: { course: Course; onSelect: (course: C
           <Users className="size-4 text-course" />
           Até {courseCapacity} alunos · vagas restantes a confirmar
         </div>
-        <p className="mt-5 text-xl font-semibold text-ink">{course.price === undefined ? "Valor a confirmar" : course.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} <span className="block mt-1 text-xs font-normal text-muted-foreground">Intensivo de 4 encontros</span></p>
+        <div className="mt-5">
+          <p className="text-xl font-semibold text-ink">{formatCurrency(course.price)} <span className="text-xs font-normal text-muted-foreground">· aluno novo</span></p>
+          <p className="mt-2 text-sm text-muted-foreground">Aluno regular: <strong className="font-semibold text-ink">{formatCurrency(course.regularPrice)}</strong> com voucher</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">Casal: {formatCurrency(course.couplePrice)} · regular {formatCurrency(course.regularCouplePrice)} com voucher</p>
+        </div>
         <Button variant="dark" className="mt-6 w-full" onClick={() => onSelect(course)}>
           Ver inscrição
           <ArrowRight className="size-4" />
@@ -410,12 +423,19 @@ function Calendar() {
             <div className="bg-course p-6 text-course-foreground sm:p-8">
               <p className="text-xs font-semibold tracking-[0.06em]">CURSOS DE FÉRIAS · SEG A QUI</p>
               <div className="mt-6 space-y-3">
-                {selectedWeek.courses.map((course) => (
-                  <div key={`${course.time}-${course.name}`} className="rounded-sm border border-course-foreground/20 bg-course-strong/45 p-4">
-                    <p className="font-sans text-xl font-semibold">{course.time}</p>
-                    <p className="mt-1 text-sm font-semibold">{course.name}</p>
-                  </div>
-                ))}
+                {selectedWeek.courses.map((calendarCourse) => {
+                  const course = courses.find((item) => item.id === calendarCourse.courseId);
+                  if (!course) return null;
+
+                  return (
+                    <div key={`${calendarCourse.time}-${calendarCourse.name}`} className="rounded-sm border border-course-foreground/20 bg-course-strong/45 p-4">
+                      <p className="font-sans text-xl font-semibold">{calendarCourse.time}</p>
+                      <p className="mt-1 text-sm font-semibold">{calendarCourse.name}</p>
+                      <p className="mt-2 text-xs">{course.meetings} encontros · {formatCurrency(course.price)}</p>
+                      <p className="mt-1 text-xs">Aluno regular: {formatCurrency(course.regularPrice)} com voucher</p>
+                    </div>
+                  );
+                })}
               </div>
             </div>
             <div className="p-6 sm:p-8">
@@ -542,7 +562,7 @@ function FinalCta() {
               <p className="eyebrow">SEU PRÓXIMO PASSO COMEÇA AQUI</p>
               <h2 className="section-title mt-5">O verão passa.<br />A dança fica.</h2>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
-                Escolha seu ritmo e transforme quatro dias de férias em uma experiência para levar para todas as pistas.
+                Escolha seu ritmo e transforme os dias de férias em uma experiência para levar para todas as pistas.
               </p>
               <Button asChild variant="primary" size="lg" className="mt-8">
                 <a href="#cursos">Escolher meu curso <ArrowRight className="size-5" /></a>
@@ -578,11 +598,29 @@ function FinalCta() {
 }
 
 function CheckoutDialog({ course, onClose }: { course: Course | null; onClose: () => void }) {
+  const [size, setSize] = useState<EnrollmentSize>("individual");
+  const [voucher, setVoucher] = useState("");
+  const [appliedVoucher, setAppliedVoucher] = useState("");
+  const [voucherStatus, setVoucherStatus] = useState<"idle" | "valid" | "invalid">("idle");
+
+  const totalPrice = course ? getEnrollmentPrice(course, size, appliedVoucher) : 0;
+
+  function applyVoucher() {
+    if (isRegularStudentVoucher(voucher)) {
+      setAppliedVoucher(voucher);
+      setVoucherStatus("valid");
+      return;
+    }
+
+    setAppliedVoucher("");
+    setVoucherStatus("invalid");
+  }
+
   return (
     <Dialog.Root open={course !== null} onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/75 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-sm bg-card p-6 shadow-dialog outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95 sm:p-8">
+        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-sm bg-card p-6 shadow-dialog outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95 sm:p-8">
           {course && (
             <>
               <div className="flex items-start justify-between gap-6">
@@ -593,9 +631,51 @@ function CheckoutDialog({ course, onClose }: { course: Course | null; onClose: (
               </div>
               <Dialog.Title className="mt-5 text-3xl font-semibold leading-tight">{course.title}</Dialog.Title>
               <Dialog.Description className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {course.weekLabel} · {course.dates} · {course.time}<br />4 encontros, de segunda a quinta. Até {courseCapacity} alunos.
-                {course.price !== undefined && <span className="mt-2 block font-semibold text-ink">{course.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>}
+                {course.weekLabel} · {course.dates} · {course.time}<br />{course.meetings} encontros, de segunda a quinta. Até {courseCapacity} alunos.
               </Dialog.Description>
+
+              <fieldset className="mt-6">
+                <legend className="text-sm font-semibold text-ink">Quantidade de inscrições</legend>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <label className={cn("flex cursor-pointer items-start gap-3 rounded-sm border p-4", size === "individual" ? "border-course bg-surface" : "border-ink/15")}>
+                    <input type="radio" name="enrollment-size" value="individual" checked={size === "individual"} onChange={() => setSize("individual")} className="mt-1 size-4 accent-course" />
+                    <span><span className="block text-sm font-semibold">1 pessoa</span><span className="mt-1 block text-xs text-muted-foreground">{formatCurrency(course.price)}</span></span>
+                  </label>
+                  <label className={cn("flex cursor-pointer items-start gap-3 rounded-sm border p-4", size === "couple" ? "border-course bg-surface" : "border-ink/15")}>
+                    <input type="radio" name="enrollment-size" value="couple" checked={size === "couple"} onChange={() => setSize("couple")} className="mt-1 size-4 accent-course" />
+                    <span><span className="block text-sm font-semibold">Casal</span><span className="mt-1 block text-xs text-muted-foreground">2 pessoas · {formatCurrency(course.couplePrice)}</span></span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div className="mt-5 border-y border-ink/10 py-5">
+                <label htmlFor="regular-voucher" className="flex items-center gap-2 text-sm font-semibold text-ink"><TicketPercent className="size-4 text-course" />Voucher de aluno regular</label>
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <input
+                    id="regular-voucher"
+                    value={voucher}
+                    onChange={(event) => {
+                      setVoucher(event.target.value);
+                      setAppliedVoucher("");
+                      setVoucherStatus("idle");
+                    }}
+                    autoComplete="off"
+                    spellCheck={false}
+                    placeholder="Código fornecido pela escola"
+                    className="min-h-11 min-w-0 flex-1 rounded-sm border border-ink/15 bg-card px-3 text-sm uppercase outline-none placeholder:normal-case placeholder:text-muted-foreground focus:border-course"
+                  />
+                  <Button type="button" variant="outline" onClick={applyVoucher} disabled={voucher.trim() === ""}>Aplicar voucher</Button>
+                </div>
+                <p className={cn("mt-2 text-xs", voucherStatus === "invalid" ? "text-destructive" : "text-muted-foreground")} role="status" aria-live="polite">
+                  {voucherStatus === "valid" ? "Voucher aplicado. O valor de aluno regular está no resumo." : voucherStatus === "invalid" ? "Voucher não reconhecido. Confira o código e tente novamente." : "Desconto exclusivo para alunos regulares."}
+                </p>
+              </div>
+
+              <div className="mt-5 flex items-end justify-between gap-5">
+                <div><p className="text-sm font-semibold">{size === "couple" ? "Inscrição para casal" : "Inscrição individual"}</p><p className="mt-1 text-xs text-muted-foreground">{size === "couple" ? "2 pessoas · " : ""}{course.meetings} encontros por pessoa</p></div>
+                <p className="shrink-0 text-2xl font-semibold text-ink" aria-label="Valor total">{formatCurrency(totalPrice)}</p>
+              </div>
+
               <div className="mt-6 rounded-sm bg-surface p-5">
                 <p className="flex items-center gap-2 text-sm font-bold"><ShieldCheck className="size-5 text-course" /> Checkout em configuração</p>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -629,7 +709,7 @@ function Index() {
       <HowItWorks />
       <Faq />
       <FinalCta />
-      <CheckoutDialog course={selectedCourse} onClose={() => setSelectedCourse(null)} />
+      <CheckoutDialog key={selectedCourse?.id ?? "closed"} course={selectedCourse} onClose={() => setSelectedCourse(null)} />
     </main>
   );
 }

@@ -16,3 +16,5 @@
 - [x] Incluir R$ 149,00 nos demais intensivos após confirmação.
 
 - [x] Refinar tipografia, proporções e apresentação sóbria; conferir computador e celular sem alterar regras comerciais.
+
+- [ ] Aplicar a segunda tabela de preços, os dois cursos de Sertanejo/Forró com oito encontros e o voucher FERIASCOMBOGO; validar sem ativar cobranças.
