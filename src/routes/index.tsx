@@ -12,7 +12,6 @@ import {
   CreditCard,
   MapPin,
   Menu,
-  MessageCircle,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -27,7 +26,6 @@ import heroAsset from "@/assets/bogo-dance-hero.png.asset.json";
 import logoAsset from "@/assets/bogo-logo.png.asset.json";
 import { CartCheckoutDialog } from "@/components/CartCheckoutDialog";
 import { SHOW_TESTIMONIALS, Testimonials } from "@/components/Testimonials";
-import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Button } from "@/components/ui/button";
 import {
   calendarWeeks,
@@ -47,7 +45,6 @@ import {
   updateCartItemSize,
   type CartItem,
 } from "@/lib/cart";
-import { getWhatsAppUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -208,12 +205,6 @@ function Hero() {
                 <a href="#cursos">
                   Escolher meu curso
                   <ArrowDown className="size-4" />
-                </a>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="min-h-12">
-                <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer">
-                  <MessageCircle className="size-4" />
-                  Tirar dúvidas no WhatsApp
                 </a>
               </Button>
             </div>
@@ -1141,8 +1132,6 @@ function Index() {
       <Faq />
       <FinalCta />
 
-      <WhatsAppButton />
-
       {/* Mobile fixed bottom bar */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 p-3 backdrop-blur-md md:hidden">
         <div className="flex items-center gap-2">
@@ -1165,7 +1154,7 @@ function Index() {
 
       {/* Desktop floating cart button */}
       {cartSummary.count > 0 && !cartOpen && (
-        <div className="fixed right-6 bottom-22 z-40 hidden md:block">
+        <div className="fixed right-6 bottom-6 z-40 hidden md:block">
           <Button
             type="button"
             variant="primary"
