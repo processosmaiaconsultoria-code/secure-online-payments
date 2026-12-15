@@ -183,6 +183,31 @@ function Header({ cartCount, onOpenCart }: { cartCount: number; onOpenCart: () =
 }
 
 function Hero() {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const heroSlides = [
+    {
+      src: heroAsset.url,
+      alt: "Casal dançando em um salão iluminado",
+      objectPosition: "object-center",
+    },
+    {
+      src: "/images/tango-hero.jpg",
+      alt: "Casal dançando tango na Escola de Dança Augusto Bogo",
+      objectPosition: "object-top",
+    },
+  ];
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 4500);
+
+    return () => window.clearInterval(timer);
+  }, [heroSlides.length]);
+
   return (
     <section id="inicio" className="overflow-hidden bg-surface text-ink">
       <div className="page-shell grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20 lg:py-20">
@@ -209,11 +234,42 @@ function Hero() {
         </div>
         <figure className="hero-image-enter relative mx-auto w-full max-w-xl">
           <div className="relative aspect-[5/6] overflow-hidden rounded-sm">
-            <img src={heroAsset.url} alt="Casal dançando em um salão iluminado" fetchPriority="high" width={1024} height={1536} className="size-full object-cover object-center" />
+            {heroSlides.map((slide, index) => (
+              <img
+                key={slide.src}
+                src={slide.src}
+                alt={slide.alt}
+                fetchPriority={index === 0 ? "high" : "auto"}
+                width={1024}
+                height={1536}
+                className={cn(
+                  "absolute inset-0 size-full object-cover transition-opacity duration-1000 ease-in-out",
+                  slide.objectPosition,
+                  activeSlide === index ? "opacity-100" : "opacity-0",
+                )}
+              />
+            ))}
           </div>
           <figcaption className="mt-5 flex items-center justify-between gap-5 border-b border-ink/10 pb-5">
             <p className="text-sm text-muted-foreground">Um novo ritmo. Uma boa lembrança.</p>
-            <span className="shrink-0 text-xs font-semibold text-ink">4 OU 8 ENCONTROS</span>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1.5" aria-label="Alternar foto inicial">
+                {heroSlides.map((slide, index) => (
+                  <button
+                    key={slide.src}
+                    type="button"
+                    aria-label={`Mostrar foto ${index + 1}`}
+                    aria-pressed={activeSlide === index}
+                    onClick={() => setActiveSlide(index)}
+                    className={cn(
+                      "h-1.5 cursor-pointer rounded-full transition-all",
+                      activeSlide === index ? "w-5 bg-ink" : "w-1.5 bg-ink/25 hover:bg-ink/50",
+                    )}
+                  />
+                ))}
+              </div>
+              <span className="shrink-0 text-xs font-semibold text-ink">4 OU 8 ENCONTROS</span>
+            </div>
           </figcaption>
         </figure>
       </div>
@@ -225,33 +281,18 @@ function Modalities() {
   return (
     <section className="section-space bg-background">
       <div className="page-shell">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-20">
           <div>
             <p className="eyebrow text-course">ENCONTRE SEU CAMINHO</p>
             <h2 className="section-title mt-4">Dança para começar.<br />E para continuar.</h2>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div>
             <article className="border-t-2 border-course py-6 text-ink">
-              <div className="flex items-center justify-between">
-                <span className="size-2 bg-course" aria-hidden="true" />
-                <span className="text-xs font-medium text-course">AZUL</span>
-              </div>
-              <h3 className="mt-5 text-xl font-semibold leading-tight">Cursos de Férias</h3>
+              <h3 className="text-xl font-semibold leading-tight">Cursos de Férias</h3>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
                 Intensivos extras de segunda a quinta. Quatro ou oito encontros para aprender ou destravar um ritmo.
               </p>
               <p className="mt-6 border-t border-ink/10 pt-5 text-xs font-bold tracking-wider">4 OU 8 ENCONTROS · SEG A QUI</p>
-            </article>
-            <article className="border-t-2 border-regular-strong py-6 text-regular-foreground">
-              <div className="flex items-center justify-between">
-                <span className="size-2 bg-regular-strong" aria-hidden="true" />
-                <span className="text-xs font-medium text-muted-foreground">CINZA</span>
-              </div>
-              <h3 className="mt-5 text-xl font-semibold leading-tight">Aulas Regulares</h3>
-              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                Modelo especial de férias para alunos e praticantes manterem a evolução durante o verão.
-              </p>
-              <p className="mt-6 border-t border-ink/10 pt-5 text-xs font-bold tracking-wider">GRADE CONTÍNUA · SEG A QUI</p>
             </article>
           </div>
         </div>
@@ -575,6 +616,53 @@ function HowItWorks() {
   );
 }
 
+function StudentsAndTeam() {
+  return (
+    <section id="alunos-equipe" className="section-space scroll-mt-20 bg-background text-ink">
+      <div className="page-shell">
+        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
+          <div>
+            <p className="eyebrow text-course">NOSSO SALÃO</p>
+            <h2 className="section-title mt-4">Alunos e<br />equipe.</h2>
+          </div>
+          <p className="max-w-xl text-base leading-relaxed text-muted-foreground lg:pb-2">
+            Um ambiente acolhedor para aprender do zero, fazer amigos e viver a dança de salão em Londrina com acompanhamento próximo da equipe Augusto Bogo.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <figure className="overflow-hidden rounded-sm border border-ink/10 bg-card">
+            <div className="aspect-[4/3] overflow-hidden">
+              <img
+                src="/images/turma-equipe-1.jpg"
+                alt="Alunos e equipe da Escola de Dança Augusto Bogo reunidos no salão"
+                loading="lazy"
+                className="size-full object-cover object-center"
+              />
+            </div>
+            <figcaption className="border-t border-ink/10 px-5 py-4 text-sm text-muted-foreground">
+              Energia de turma cheia e professores presentes em cada encontro.
+            </figcaption>
+          </figure>
+          <figure className="overflow-hidden rounded-sm border border-ink/10 bg-card">
+            <div className="aspect-[4/3] overflow-hidden">
+              <img
+                src="/images/turma-equipe-2.jpg"
+                alt="Turma de alunos e professores em frente à parede da Escola de Dança Augusto Bogo"
+                loading="lazy"
+                className="size-full object-cover object-center"
+              />
+            </div>
+            <figcaption className="border-t border-ink/10 px-5 py-4 text-sm text-muted-foreground">
+              Turmas pensadas para você evoluir com leveza, do primeiro passo à pista.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Faq() {
   return (
     <section id="duvidas" className="section-space scroll-mt-20 bg-background">
@@ -740,6 +828,7 @@ function Index() {
       />
       <Calendar />
       <HowItWorks />
+      <StudentsAndTeam />
       <Faq />
       <FinalCta />
 
