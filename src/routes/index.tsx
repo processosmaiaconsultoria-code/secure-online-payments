@@ -1,6 +1,5 @@
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { z } from "zod";
-import * as Dialog from "@radix-ui/react-dialog";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowDown,
@@ -14,16 +13,17 @@ import {
   MapPin,
   Menu,
   ShieldCheck,
+  ShoppingBag,
   Sparkles,
-  TicketPercent,
   Users,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useEditorialMotion } from "@/hooks/use-editorial-motion";
 
 import heroAsset from "@/assets/bogo-dance-hero.png.asset.json";
 import logoAsset from "@/assets/bogo-logo.png.asset.json";
+import { CartCheckoutDialog } from "@/components/CartCheckoutDialog";
 import { Button } from "@/components/ui/button";
 import {
   calendarWeeks,
@@ -32,12 +32,18 @@ import {
   courses,
   filterCourses,
   faqs,
-  getEnrollmentPrice,
-  isRegularStudentVoucher,
   regularSchedule,
   type Course,
   type EnrollmentSize,
 } from "@/data/vacation-courses";
+import {
+  addCourseToCart,
+  calculateCartSummary,
+  CART_STORAGE_KEY,
+  removeCourseFromCart,
+  updateCartItemSize,
+  type CartItem,
+} from "@/lib/cart";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -99,7 +105,7 @@ function Brand({ inverse = false }: { inverse?: boolean }) {
   );
 }
 
-function Header() {
+function Header({ cartCount, onOpenCart }: { cartCount: number; onOpenCart: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const links = [
     { href: "#cursos", label: "Cursos" },
@@ -110,7 +116,7 @@ function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-background/95 backdrop-blur-md">
-      <div className="page-shell flex h-20 items-center justify-between gap-6">
+      <div className="page-shell flex h-20 items-center justify-between gap-4">
         <Brand />
         <nav className="hidden items-center gap-7 lg:flex" aria-label="Navegação principal">
           {links.map((link) => (
@@ -123,19 +129,37 @@ function Header() {
             </a>
           ))}
         </nav>
-        <Button asChild size="sm" className="hidden md:inline-flex">
-          <a href="#cursos">Escolher meu curso</a>
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="md:hidden"
-          aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? <X /> : <Menu />}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onOpenCart}
+            aria-label={`Abrir carrinho com ${cartCount} ${cartCount === 1 ? "curso" : "cursos"}`}
+            className="relative"
+          >
+            <ShoppingBag className="size-4" />
+            <span className="hidden sm:inline">Carrinho</span>
+            {cartCount > 0 && (
+              <span className="inline-flex size-5 items-center justify-center rounded-full bg-course text-[11px] font-bold text-course-foreground">
+                {cartCount}
+              </span>
+            )}
+          </Button>
+          <Button asChild size="sm" className="hidden md:inline-flex">
+            <a href="#cursos">Escolher meu curso</a>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="md:hidden"
+            aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X /> : <Menu />}
+          </Button>
+        </div>
       </div>
       <div className="reading-progress" aria-hidden="true" />
       {menuOpen && (
@@ -236,7 +260,17 @@ function Modalities() {
   );
 }
 
-function CourseCard({ course, onSelect }: { course: Course; onSelect: (course: Course) => void }) {
+function CourseCard({
+  course,
+  inCart,
+  onAddToCart,
+  onOpenCart,
+}: {
+  course: Course;
+  inCart: boolean;
+  onAddToCart: (course: Course) => void;
+  onOpenCart: () => void;
+}) {
   return (
     <article className="course-card group flex h-full flex-col overflow-hidden rounded-sm border border-course/20 bg-card">
       <div className="flex items-center justify-between bg-course px-6 py-4 text-course-foreground">
@@ -279,16 +313,33 @@ function CourseCard({ course, onSelect }: { course: Course; onSelect: (course: C
           <p className="mt-2 text-sm text-muted-foreground">Aluno regular: <strong className="font-semibold text-ink">{formatCurrency(course.regularPrice)}</strong> com voucher</p>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">Casal: {formatCurrency(course.couplePrice)} · regular {formatCurrency(course.regularCouplePrice)} com voucher</p>
         </div>
-        <Button variant="dark" className="mt-6 w-full" onClick={() => onSelect(course)}>
-          Ver inscrição
-          <ArrowRight className="size-4" />
-        </Button>
+        {inCart ? (
+          <div className="mt-6 flex gap-2">
+            <Button variant="outline" className="flex-1 border-course text-course hover:bg-course hover:text-course-foreground" onClick={onOpenCart}>
+              <Check className="size-4" />
+              No carrinho · Abrir
+            </Button>
+          </div>
+        ) : (
+          <Button variant="dark" className="mt-6 w-full" onClick={() => onAddToCart(course)}>
+            <ShoppingBag className="size-4" />
+            Adicionar ao carrinho
+          </Button>
+        )}
       </div>
     </article>
   );
 }
 
-function Courses({ onSelect }: { onSelect: (course: Course) => void }) {
+function Courses({
+  cartCourseIds,
+  onAddToCart,
+  onOpenCart,
+}: {
+  cartCourseIds: Set<string>;
+  onAddToCart: (course: Course) => void;
+  onOpenCart: () => void;
+}) {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const activeWeek = weekFilters.some((filter) => filter.value === search.semana) ? (search.semana ?? 0) : 0;
@@ -352,7 +403,13 @@ function Courses({ onSelect }: { onSelect: (course: Course) => void }) {
         <p className="mt-5 text-xs font-semibold text-muted-foreground" role="status" aria-live="polite">{visibleCourses.length} {visibleCourses.length === 1 ? "curso encontrado" : "cursos encontrados"}</p>
         <div key={`${activeWeek}-${activeGoal}`} className="filter-results mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {visibleCourses.map((course) => (
-            <CourseCard key={course.id} course={course} onSelect={onSelect} />
+            <CourseCard
+              key={course.id}
+              course={course}
+              inCart={cartCourseIds.has(course.id)}
+              onAddToCart={onAddToCart}
+              onOpenCart={onOpenCart}
+            />
           ))}
         </div>
         {visibleCourses.length === 0 && (
@@ -624,119 +681,98 @@ function FinalCta() {
   );
 }
 
-function CheckoutDialog({ course, onClose }: { course: Course | null; onClose: () => void }) {
-  const [size, setSize] = useState<EnrollmentSize>("individual");
+function Index() {
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [voucher, setVoucher] = useState("");
-  const [appliedVoucher, setAppliedVoucher] = useState("");
-  const [voucherStatus, setVoucherStatus] = useState<"idle" | "valid" | "invalid">("idle");
+  const [cartOpen, setCartOpen] = useState(false);
+  const motionRef = useEditorialMotion();
 
-  const totalPrice = course ? getEnrollmentPrice(course, size, appliedVoucher) : 0;
-
-  function applyVoucher() {
-    if (isRegularStudentVoucher(voucher)) {
-      setAppliedVoucher(voucher);
-      setVoucherStatus("valid");
-      return;
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(CART_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as CartItem[];
+        if (Array.isArray(parsed)) {
+          setCartItems(parsed);
+        }
+      }
+    } catch {
+      // Ignore invalid localStorage state
     }
+  }, []);
 
-    setAppliedVoucher("");
-    setVoucherStatus("invalid");
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [cartItems]);
+
+  const cartSummary = calculateCartSummary(cartItems, voucher);
+  const cartCourseIds = new Set(cartItems.map((item) => item.courseId));
+
+  function handleAddToCart(course: Course) {
+    setCartItems((prev) => addCourseToCart(prev, course.id, "individual"));
+  }
+
+  function handleUpdateSize(courseId: string, size: EnrollmentSize) {
+    setCartItems((prev) => updateCartItemSize(prev, courseId, size));
+  }
+
+  function handleRemoveItem(courseId: string) {
+    setCartItems((prev) => removeCourseFromCart(prev, courseId));
+  }
+
+  function handleClearCart() {
+    setCartItems([]);
   }
 
   return (
-    <Dialog.Root open={course !== null} onOpenChange={(open) => !open && onClose()}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/75 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in" />
-        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-sm bg-card p-6 shadow-dialog outline-none data-[state=open]:animate-in data-[state=open]:zoom-in-95 sm:p-8">
-          {course && (
-            <>
-              <div className="flex items-start justify-between gap-6">
-                <span className="rounded-sm bg-course px-3 py-1.5 text-[10px] font-semibold tracking-wide text-course-foreground">INSCRIÇÃO ONLINE</span>
-                <Dialog.Close asChild>
-                  <Button variant="ghost" size="icon" aria-label="Fechar inscrição"><X className="size-5" /></Button>
-                </Dialog.Close>
-              </div>
-              <Dialog.Title className="mt-5 text-3xl font-semibold leading-tight">{course.title}</Dialog.Title>
-              <Dialog.Description className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {course.weekLabel} · {course.dates} · {course.time}<br />{course.meetings} encontros, de segunda a quinta. Até {courseCapacity} alunos.
-              </Dialog.Description>
-
-              <fieldset className="mt-6">
-                <legend className="text-sm font-semibold text-ink">Quantidade de inscrições</legend>
-                <div className="mt-3 grid grid-cols-2 gap-3">
-                  <label className={cn("flex cursor-pointer items-start gap-3 rounded-sm border p-4", size === "individual" ? "border-course bg-surface" : "border-ink/15")}>
-                    <input type="radio" name="enrollment-size" value="individual" checked={size === "individual"} onChange={() => setSize("individual")} className="mt-1 size-4 accent-course" />
-                    <span><span className="block text-sm font-semibold">1 pessoa</span><span className="mt-1 block text-xs text-muted-foreground">{formatCurrency(course.price)}</span></span>
-                  </label>
-                  <label className={cn("flex cursor-pointer items-start gap-3 rounded-sm border p-4", size === "couple" ? "border-course bg-surface" : "border-ink/15")}>
-                    <input type="radio" name="enrollment-size" value="couple" checked={size === "couple"} onChange={() => setSize("couple")} className="mt-1 size-4 accent-course" />
-                    <span><span className="block text-sm font-semibold">Casal</span><span className="mt-1 block text-xs text-muted-foreground">2 pessoas · {formatCurrency(course.couplePrice)}</span></span>
-                  </label>
-                </div>
-              </fieldset>
-
-              <div className="mt-5 border-y border-ink/10 py-5">
-                <label htmlFor="regular-voucher" className="flex items-center gap-2 text-sm font-semibold text-ink"><TicketPercent className="size-4 text-course" />Voucher de aluno regular</label>
-                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                  <input
-                    id="regular-voucher"
-                    value={voucher}
-                    onChange={(event) => {
-                      setVoucher(event.target.value);
-                      setAppliedVoucher("");
-                      setVoucherStatus("idle");
-                    }}
-                    autoComplete="off"
-                    spellCheck={false}
-                    placeholder="Código fornecido pela escola"
-                    className="min-h-11 min-w-0 flex-1 rounded-sm border border-ink/15 bg-card px-3 text-sm uppercase outline-none placeholder:normal-case placeholder:text-muted-foreground focus:border-course"
-                  />
-                  <Button type="button" variant="outline" onClick={applyVoucher} disabled={voucher.trim() === ""}>Aplicar voucher</Button>
-                </div>
-                <p className={cn("mt-2 text-xs", voucherStatus === "invalid" ? "text-destructive" : "text-muted-foreground")} role="status" aria-live="polite">
-                  {voucherStatus === "valid" ? "Voucher aplicado. O valor de aluno regular está no resumo." : voucherStatus === "invalid" ? "Voucher não reconhecido. Confira o código e tente novamente." : "Desconto exclusivo para alunos regulares."}
-                </p>
-              </div>
-
-              <div className="mt-5 flex items-end justify-between gap-5">
-                <div><p className="text-sm font-semibold">{size === "couple" ? "Inscrição para casal" : "Inscrição individual"}</p><p className="mt-1 text-xs text-muted-foreground">{size === "couple" ? "2 pessoas · " : ""}{course.meetings} encontros por pessoa</p></div>
-                <p className="shrink-0 text-2xl font-semibold text-ink" aria-label="Valor total">{formatCurrency(totalPrice)}</p>
-              </div>
-
-              <div className="mt-6 rounded-sm bg-surface p-5">
-                <p className="flex items-center gap-2 text-sm font-bold"><ShieldCheck className="size-5 text-course" /> Checkout em configuração</p>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  A inscrição será liberada quando os pagamentos e as condições de inscrição estiverem prontos. Nenhum pagamento foi realizado.
-                </p>
-              </div>
-              <div className="mt-5 flex flex-wrap gap-4 text-xs font-semibold text-muted-foreground">
-                <span className="flex items-center gap-1.5"><Check className="size-4 text-course" />Sem envio de comprovante</span>
-                <span className="flex items-center gap-1.5"><Check className="size-4 text-course" />Confirmação automática</span>
-              </div>
-              <Dialog.Close asChild><Button variant="dark" className="mt-7 w-full">Entendi</Button></Dialog.Close>
-            </>
-          )}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
-  );
-}
-
-function Index() {
-  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
-  const motionRef = useEditorialMotion();
-
-  return (
     <main ref={motionRef} className="min-h-screen bg-background text-foreground">
-      <Header />
+      <Header cartCount={cartSummary.count} onOpenCart={() => setCartOpen(true)} />
       <Hero />
       <Modalities />
-      <Courses onSelect={setSelectedCourse} />
+      <Courses
+        cartCourseIds={cartCourseIds}
+        onAddToCart={handleAddToCart}
+        onOpenCart={() => setCartOpen(true)}
+      />
       <Calendar />
       <HowItWorks />
       <Faq />
       <FinalCta />
-      <CheckoutDialog key={selectedCourse?.id ?? "closed"} course={selectedCourse} onClose={() => setSelectedCourse(null)} />
+
+      {cartSummary.count > 0 && !cartOpen && (
+        <div className="fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6">
+          <Button
+            type="button"
+            variant="dark"
+            size="lg"
+            onClick={() => setCartOpen(true)}
+            className="shadow-dialog"
+          >
+            <ShoppingBag className="size-4" />
+            <span>
+              Finalizar ({cartSummary.count} {cartSummary.count === 1 ? "curso" : "cursos"}) ·{" "}
+              {formatCurrency(cartSummary.total)}
+            </span>
+            <ArrowRight className="size-4" />
+          </Button>
+        </div>
+      )}
+
+      <CartCheckoutDialog
+        open={cartOpen}
+        onOpenChange={setCartOpen}
+        items={cartItems}
+        voucher={voucher}
+        onVoucherChange={setVoucher}
+        onUpdateSize={handleUpdateSize}
+        onRemoveItem={handleRemoveItem}
+        onClearCart={handleClearCart}
+        formatCurrency={formatCurrency}
+      />
     </main>
   );
 }
