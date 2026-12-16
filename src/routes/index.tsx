@@ -246,9 +246,10 @@ function Hero() {
     },
   ];
 
+  const [reducedMotion, setReducedMotion] = useState(false);
+
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) return;
+    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
     const timer = window.setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % heroSlides.length);
@@ -288,7 +289,7 @@ function Hero() {
           <figure className="hero-image-enter relative mx-auto w-full max-w-xl">
             <div
               onClick={() => setActiveSlide((prev) => (prev + 1) % heroSlides.length)}
-              className="relative aspect-[4/3] cursor-pointer overflow-hidden rounded-2xl border border-border sm:aspect-[5/6]"
+              className="relative aspect-[4/5] cursor-pointer overflow-hidden rounded-2xl border border-border bg-[#141118] sm:aspect-[5/6]"
             >
               {heroSlides.map((slide, index) => (
                 <img
@@ -299,15 +300,15 @@ function Hero() {
                   width={1024}
                   height={1536}
                   className={cn(
-                    "absolute inset-0 size-full object-cover transition-opacity duration-500 ease-in-out",
-                    slide.objectPosition,
+                    "absolute inset-0 size-full object-contain transition-opacity ease-in-out",
+                    reducedMotion ? "duration-0" : "duration-500",
                     activeSlide === index ? "opacity-100" : "opacity-0",
                   )}
                 />
               ))}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent"
               />
             </div>
             <figcaption className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
