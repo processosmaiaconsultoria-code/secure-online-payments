@@ -18,3 +18,5 @@
 - [x] Refinar tipografia, proporções e apresentação sóbria; conferir computador e celular sem alterar regras comerciais.
 
 - [ ] Aplicar a segunda tabela de preços, os dois cursos de Sertanejo/Forró com oito encontros e o voucher FERIASCOMBOGO; validar sem ativar cobranças.
+
+- [ ] Conectar Asaas e configurar pagamento por Pix, boleto e cartão parcelado, com confirmação segura e sem cobrança de teste pelo agente.
