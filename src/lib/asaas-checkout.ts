@@ -1,15 +1,30 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { calculateCartSummary, digitsOnly, isValidCpfCnpj } from "@/lib/cart";
+import {
+  calculateCartSummary,
+  digitsOnly,
+  isValidCpfCnpj,
+  MAX_CREDIT_CARD_INSTALLMENTS,
+} from "@/lib/cart";
+import {
+  asaasRequest,
+  confirmCoursePayment,
+  findOrCreateAsaasCustomer,
+  getAsaasDueDate,
+  type AsaasPayment,
+} from "@/lib/asaas.server";
 
 export type AsaasBillingType = "PIX" | "CREDIT_CARD" | "BOLETO";
 
 export type AsaasCheckoutResult = {
+  orderId: string;
+  statusToken: string;
   paymentId: string;
   status: string;
   billingType: AsaasBillingType;
   totalAmount: number;
+  installmentCount: number;
   orderReference: string;
   invoiceUrl: string | null;
   bankSlipUrl: string | null;
@@ -22,7 +37,7 @@ export type AsaasCheckoutResult = {
 };
 
 export type AsaasPaymentStatusResult = {
-  paymentId: string;
+  orderId: string;
   status: string;
   confirmed: boolean;
   invoiceUrl: string | null;
@@ -30,236 +45,280 @@ export type AsaasPaymentStatusResult = {
 };
 
 const checkoutInputSchema = z.object({
+  orderId: z.string().uuid(),
   items: z
     .array(
       z.object({
-        courseId: z.string().min(1),
+        courseId: z.string().min(1).max(100),
         size: z.enum(["individual", "couple"]),
       }),
     )
-    .min(1, "Adicione pelo menos um curso ao carrinho."),
-  voucher: z.string().optional().default(""),
+    .min(1, "Adicione pelo menos um curso ao carrinho.")
+    .max(9)
+    .refine((items) => new Set(items.map((item) => item.courseId)).size === items.length, "Remova cursos duplicados."),
+  voucher: z.string().max(40).optional().default(""),
   billingType: z.enum(["PIX", "CREDIT_CARD", "BOLETO"]),
+  installmentCount: z.number().int().min(1).max(MAX_CREDIT_CARD_INSTALLMENTS).default(1),
   customer: z.object({
-    name: z.string().trim().min(3, "Informe seu nome completo."),
-    email: z.string().trim().email("Informe um e-mail válido."),
+    name: z.string().trim().min(3, "Informe seu nome completo.").max(120),
+    email: z.string().trim().email("Informe um e-mail válido.").max(160),
     mobilePhone: z
       .string()
+      .max(30)
       .transform((val) => digitsOnly(val))
       .refine((val) => val.length >= 10 && val.length <= 11, "Informe um WhatsApp/telefone válido com DDD."),
     cpfCnpj: z
       .string()
+      .max(30)
       .transform((val) => digitsOnly(val))
       .refine((val) => isValidCpfCnpj(val), "Informe um CPF ou CNPJ válido."),
-    partnerName: z.string().trim().optional().default(""),
+    partnerName: z.string().trim().max(120).optional().default(""),
   }),
-});
+}).refine(
+  (data) => data.billingType === "CREDIT_CARD" || data.installmentCount === 1,
+  "O parcelamento está disponível somente no cartão de crédito.",
+);
 
 const statusInputSchema = z.object({
-  paymentId: z.string().trim().min(1),
+  orderId: z.string().uuid(),
+  statusToken: z.string().uuid(),
 });
 
-function getAsaasConfig() {
-  const apiKey = process.env["ASAAS_API_KEY"]?.trim();
-  if (!apiKey) {
-    throw new Error(
-      "Integração Asaas não configurada: adicione a chave ASAAS_API_KEY nas configurações de Secrets do Lovable.",
+async function getPixQrCode(paymentId: string): Promise<AsaasCheckoutResult["pixQrCode"]> {
+  try {
+    const qr = await asaasRequest<{ encodedImage: string; payload: string; expirationDate?: string | null }>(
+      `payments/${encodeURIComponent(paymentId)}/pixQrCode`,
     );
+    return {
+      encodedImage: qr.encodedImage,
+      payload: qr.payload,
+      expirationDate: qr.expirationDate ?? null,
+    };
+  } catch (error) {
+    console.error("Falha ao obter QR Code Pix no Asaas:", error);
+    return null;
   }
+}
 
-  const explicitBaseUrl = process.env["ASAAS_BASE_URL"]?.trim();
-  if (explicitBaseUrl) {
-    return { apiKey, baseUrl: explicitBaseUrl.replace(/\/$/, "") };
+function toCheckoutResult(
+  order: {
+    id: string;
+    status_token: string;
+    status: string;
+    billing_type: string;
+    total_amount: number;
+    installment_count: number;
+    asaas_payment_id: string | null;
+    invoice_url: string | null;
+    bank_slip_url: string | null;
+    due_date: string | null;
+  },
+  pixQrCode: AsaasCheckoutResult["pixQrCode"],
+): AsaasCheckoutResult {
+  if (!order.asaas_payment_id || !order.due_date) {
+    throw new Error("A cobrança ainda não foi vinculada ao pedido.");
   }
-
-  const envFlag = process.env["ASAAS_ENVIRONMENT"]?.trim().toLowerCase();
-  const isSandbox =
-    envFlag === "sandbox" || apiKey.toLowerCase().includes("hmlg") || apiKey.toLowerCase().includes("sandbox");
 
   return {
-    apiKey,
-    baseUrl: isSandbox ? "https://api-sandbox.asaas.com/v3" : "https://api.asaas.com/v3",
+    orderId: order.id,
+    statusToken: order.status_token,
+    paymentId: order.asaas_payment_id,
+    status: order.status,
+    billingType: order.billing_type as AsaasBillingType,
+    totalAmount: Number(order.total_amount),
+    installmentCount: order.installment_count,
+    orderReference: order.id,
+    invoiceUrl: order.invoice_url,
+    bankSlipUrl: order.bank_slip_url,
+    dueDate: order.due_date,
+    pixQrCode,
   };
-}
-
-async function asaasRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const { apiKey, baseUrl } = getAsaasConfig();
-
-  const response = await fetch(`${baseUrl}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      "User-Agent": "augustobogo-cursos-ferias/1.0",
-      access_token: apiKey,
-      ...(init?.headers ?? {}),
-    },
-  });
-
-  const rawText = await response.text();
-  let parsed: unknown = null;
-  try {
-    parsed = rawText ? JSON.parse(rawText) : null;
-  } catch {
-    parsed = null;
-  }
-
-  if (!response.ok) {
-    const errors =
-      parsed && typeof parsed === "object" && "errors" in parsed && Array.isArray(parsed.errors)
-        ? (parsed.errors as Array<{ description?: string }>)
-            .map((e) => e.description)
-            .filter(Boolean)
-            .join("; ")
-        : "";
-    throw new Error(errors || `Erro na comunicação com o Asaas (HTTP ${response.status}).`);
-  }
-
-  return parsed as T;
-}
-
-function getDueDate(billingType: AsaasBillingType): string {
-  const now = new Date();
-  if (billingType === "BOLETO") {
-    now.setDate(now.getDate() + 2);
-  }
-  const formatter = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
-  return formatter.format(now);
-}
-
-async function findOrCreateAsaasCustomer(input: {
-  name: string;
-  email: string;
-  mobilePhone: string;
-  cpfCnpj: string;
-}): Promise<string> {
-  const existing = await asaasRequest<{ data?: Array<{ id: string }> }>(
-    `/customers?cpfCnpj=${encodeURIComponent(input.cpfCnpj)}`,
-    { method: "GET" },
-  );
-
-  const existingId = existing.data?.[0]?.id;
-  if (existingId) {
-    return existingId;
-  }
-
-  const created = await asaasRequest<{ id: string }>("/customers", {
-    method: "POST",
-    body: JSON.stringify({
-      name: input.name,
-      email: input.email,
-      mobilePhone: input.mobilePhone,
-      cpfCnpj: input.cpfCnpj,
-      notificationDisabled: false,
-    }),
-  });
-
-  return created.id;
 }
 
 export const createAsaasCheckout = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => checkoutInputSchema.parse(data))
   .handler(async ({ data }): Promise<AsaasCheckoutResult> => {
     const summary = calculateCartSummary(data.items, data.voucher);
-    if (summary.count === 0 || summary.total <= 0) {
+    if (summary.count === 0 || summary.total < 5) {
       throw new Error("Nenhum curso válido foi encontrado no carrinho.");
     }
 
-    const customerId = await findOrCreateAsaasCustomer(data.customer);
-    const dueDate = getDueDate(data.billingType);
-    const orderReference = `BOGO2027-${Date.now()}`;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const orderSelect = "id, status_token, status, billing_type, total_amount, installment_count, asaas_customer_id, asaas_payment_id, asaas_installment_id, invoice_url, bank_slip_url, due_date, customer_cpf_cnpj";
 
-    const courseDescriptions = summary.items
-      .map((item) => `${item.course.shortTitle} (${item.size === "couple" ? "Casal" : "Individual"})`)
-      .join(", ");
+    let { data: order, error: orderLookupError } = await supabaseAdmin
+      .from("course_orders")
+      .select(orderSelect)
+      .eq("id", data.orderId)
+      .maybeSingle();
 
-    const extraNotes = [
-      summary.hasVoucher ? "Voucher aluno regular aplicado" : "",
-      data.customer.partnerName ? `Par: ${data.customer.partnerName}` : "",
-    ]
-      .filter(Boolean)
-      .join(" | ");
+    if (orderLookupError) throw new Error("Não foi possível preparar o pedido. Tente novamente.");
 
-    const description = `Cursos de Férias 2027: ${courseDescriptions}${extraNotes ? ` — ${extraNotes}` : ""}`.slice(0, 500);
+    if (order) {
+      const sameOrder =
+        Number(order.total_amount) === summary.total &&
+        order.billing_type === data.billingType &&
+        order.installment_count === data.installmentCount &&
+        order.customer_cpf_cnpj === data.customer.cpfCnpj;
+      if (!sameOrder) throw new Error("Os dados do pedido mudaram. Revise a inscrição e tente novamente.");
+    } else {
+      const dueDate = getAsaasDueDate(data.billingType);
+      const { data: insertedOrder, error: insertError } = await supabaseAdmin
+        .from("course_orders")
+        .insert({
+          id: data.orderId,
+          customer_name: data.customer.name,
+          customer_email: data.customer.email,
+          customer_mobile_phone: data.customer.mobilePhone,
+          customer_cpf_cnpj: data.customer.cpfCnpj,
+          partner_name: summary.hasCoupleItem ? data.customer.partnerName || null : null,
+          voucher_used: summary.hasVoucher,
+          billing_type: data.billingType,
+          total_amount: summary.total,
+          installment_count: data.installmentCount,
+          due_date: dueDate,
+        })
+        .select(orderSelect)
+        .single();
 
-    const payment = await asaasRequest<{
-      id: string;
-      status: string;
-      invoiceUrl?: string | null;
-      bankSlipUrl?: string | null;
-      dueDate?: string;
-    }>("/payments", {
-      method: "POST",
-      body: JSON.stringify({
-        customer: customerId,
-        billingType: data.billingType,
-        value: summary.total,
-        dueDate,
-        description,
-        externalReference: orderReference,
-      }),
-    });
-
-    let pixQrCode: AsaasCheckoutResult["pixQrCode"] = null;
-    if (data.billingType === "PIX") {
-      try {
-        const qr = await asaasRequest<{
-          encodedImage: string;
-          payload: string;
-          expirationDate?: string | null;
-        }>(`/payments/${encodeURIComponent(payment.id)}/pixQrCode`, {
-          method: "GET",
-        });
-        pixQrCode = {
-          encodedImage: qr.encodedImage,
-          payload: qr.payload,
-          expirationDate: qr.expirationDate ?? null,
-        };
-      } catch (error) {
-        console.error("Falha ao obter QR Code Pix no Asaas:", error);
+      if (insertError) {
+        console.error(`Falha ao registrar pedido: ${insertError.message}`);
+        throw new Error("Não foi possível registrar o pedido. Tente novamente.");
       }
+      order = insertedOrder;
+
+      const { error: itemsError } = await supabaseAdmin.from("course_order_items").insert(
+        summary.items.map((item) => ({
+          order_id: data.orderId,
+          course_id: item.course.id,
+          course_title: item.course.title,
+          enrollment_size: item.size,
+          meetings: item.course.meetings,
+          participant_count: item.size === "couple" ? 2 : 1,
+          unit_amount: item.unitPrice,
+        })),
+      );
+      if (itemsError) throw new Error("Não foi possível registrar os cursos do pedido. Tente novamente.");
     }
 
-    return {
-      paymentId: payment.id,
-      status: payment.status,
-      billingType: data.billingType,
-      totalAmount: summary.total,
-      orderReference,
-      invoiceUrl: payment.invoiceUrl ?? null,
-      bankSlipUrl: payment.bankSlipUrl ?? null,
-      dueDate: payment.dueDate ?? dueDate,
-      pixQrCode,
-    };
+    if (order.asaas_payment_id) {
+      const pixQrCode = data.billingType === "PIX" ? await getPixQrCode(order.asaas_payment_id) : null;
+      return toCheckoutResult(order, pixQrCode);
+    }
+
+    let customerId = order.asaas_customer_id;
+    if (!customerId) {
+      customerId = await findOrCreateAsaasCustomer(data.customer);
+      const { error: customerUpdateError } = await supabaseAdmin
+        .from("course_orders")
+        .update({ asaas_customer_id: customerId, updated_at: new Date().toISOString() })
+        .eq("id", order.id);
+      if (customerUpdateError) throw new Error("Não foi possível vincular o cliente ao pedido.");
+    }
+
+    const existingCharges = await asaasRequest<{ data?: AsaasPayment[] }>(
+      `payments?externalReference=${encodeURIComponent(order.id)}`,
+    );
+    let payment = existingCharges.data?.[0];
+
+    if (!payment) {
+      const courseDescriptions = summary.items
+        .map((item) => `${item.course.shortTitle} (${item.size === "couple" ? "Casal" : "Individual"})`)
+        .join(", ");
+      const description = `Cursos de Férias 2027: ${courseDescriptions}${summary.hasVoucher ? " — Voucher aluno regular aplicado" : ""}`.slice(0, 500);
+      const chargeBody: Record<string, unknown> = {
+        customer: customerId,
+        billingType: data.billingType,
+        dueDate: order.due_date,
+        description,
+        externalReference: order.id,
+      };
+
+      if (data.billingType === "CREDIT_CARD" && data.installmentCount > 1) {
+        chargeBody.totalValue = summary.total;
+        chargeBody.installmentCount = data.installmentCount;
+      } else {
+        chargeBody.value = summary.total;
+      }
+
+      payment = await asaasRequest<AsaasPayment>("payments", { method: "POST", body: chargeBody });
+    }
+
+    const { data: updatedOrder, error: paymentUpdateError } = await supabaseAdmin
+      .from("course_orders")
+      .update({
+        asaas_customer_id: customerId,
+        asaas_payment_id: payment.id,
+        asaas_installment_id: payment.installment ?? null,
+        invoice_url: payment.invoiceUrl ?? null,
+        bank_slip_url: payment.bankSlipUrl ?? null,
+        due_date: payment.dueDate ?? order.due_date,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", order.id)
+      .is("asaas_payment_id", null)
+      .select(orderSelect)
+      .maybeSingle();
+
+    if (paymentUpdateError) throw new Error("Não foi possível vincular a cobrança ao pedido.");
+    if (!updatedOrder) {
+      const { data: currentOrder, error: currentOrderError } = await supabaseAdmin
+        .from("course_orders")
+        .select(orderSelect)
+        .eq("id", order.id)
+        .single();
+      if (currentOrderError) throw new Error("Não foi possível concluir o pedido.");
+      order = currentOrder;
+    } else {
+      order = updatedOrder;
+    }
+
+    const pixQrCode = data.billingType === "PIX" ? await getPixQrCode(payment.id) : null;
+    return toCheckoutResult(order, pixQrCode);
   });
 
 export const getAsaasPaymentStatus = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => statusInputSchema.parse(data))
   .handler(async ({ data }): Promise<AsaasPaymentStatusResult> => {
-    const payment = await asaasRequest<{
-      id: string;
-      status: string;
-      invoiceUrl?: string | null;
-      bankSlipUrl?: string | null;
-    }>(`/payments/${encodeURIComponent(data.paymentId)}`, {
-      method: "GET",
-    });
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const orderSelect = "id, status, asaas_payment_id, invoice_url, bank_slip_url, last_status_check_at";
+    const { data: order, error } = await supabaseAdmin
+      .from("course_orders")
+      .select(orderSelect)
+      .eq("id", data.orderId)
+      .eq("status_token", data.statusToken)
+      .maybeSingle();
 
-    const confirmed =
-      payment.status === "RECEIVED" ||
-      payment.status === "CONFIRMED" ||
-      payment.status === "RECEIVED_IN_CASH";
+    if (error || !order) throw new Error("Não foi possível consultar esse pedido.");
+
+    const shouldCheckProvider =
+      order.status === "pending" &&
+      order.asaas_payment_id &&
+      (!order.last_status_check_at || Date.now() - new Date(order.last_status_check_at).getTime() >= 15_000);
+
+    if (shouldCheckProvider && order.asaas_payment_id) {
+      await supabaseAdmin
+        .from("course_orders")
+        .update({ last_status_check_at: new Date().toISOString() })
+        .eq("id", order.id)
+        .eq("status", "pending");
+      await confirmCoursePayment(order.asaas_payment_id);
+    }
+
+    const { data: currentOrder, error: currentError } = await supabaseAdmin
+      .from("course_orders")
+      .select(orderSelect)
+      .eq("id", data.orderId)
+      .eq("status_token", data.statusToken)
+      .single();
+
+    if (currentError) throw new Error("Não foi possível atualizar a situação do pagamento.");
 
     return {
-      paymentId: payment.id,
-      status: payment.status,
-      confirmed,
-      invoiceUrl: payment.invoiceUrl ?? null,
-      bankSlipUrl: payment.bankSlipUrl ?? null,
+      orderId: currentOrder.id,
+      status: currentOrder.status,
+      confirmed: currentOrder.status === "paid",
+      invoiceUrl: currentOrder.invoice_url,
+      bankSlipUrl: currentOrder.bank_slip_url,
     };
   });

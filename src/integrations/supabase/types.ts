@@ -14,13 +14,174 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      asaas_payment_events: {
+        Row: {
+          event_type: string
+          id: string
+          order_id: string
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_type: string
+          id: string
+          order_id: string
+          received_at?: string
+        }
+        Update: {
+          event_type?: string
+          id?: string
+          order_id?: string
+          received_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "asaas_payment_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "course_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      course_order_items: {
+        Row: {
+          course_id: string
+          course_title: string
+          created_at: string
+          enrollment_size: string
+          id: string
+          meetings: number
+          order_id: string
+          participant_count: number
+          unit_amount: number
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          course_title: string
+          created_at?: string
+          enrollment_size: string
+          id?: string
+          meetings: number
+          order_id: string
+          participant_count: number
+          unit_amount: number
+        }
+        Update: {
+          course_id?: string
+          course_title?: string
+          created_at?: string
+          enrollment_size?: string
+          id?: string
+          meetings?: number
+          order_id?: string
+          participant_count?: number
+          unit_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "course_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      course_orders: {
+        Row: {
+          asaas_customer_id: string | null
+          asaas_installment_id: string | null
+          asaas_payment_id: string | null
+          bank_slip_url: string | null
+          billing_type: string
+          created_at: string
+          customer_cpf_cnpj: string
+          customer_email: string
+          customer_mobile_phone: string
+          customer_name: string
+          due_date: string | null
+          id: string
+          installment_count: number
+          invoice_url: string | null
+          last_status_check_at: string | null
+          paid_at: string | null
+          partner_name: string | null
+          status: string
+          status_token: string
+          total_amount: number
+          updated_at: string
+          voucher_used: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          asaas_customer_id?: string | null
+          asaas_installment_id?: string | null
+          asaas_payment_id?: string | null
+          bank_slip_url?: string | null
+          billing_type: string
+          created_at?: string
+          customer_cpf_cnpj: string
+          customer_email: string
+          customer_mobile_phone: string
+          customer_name: string
+          due_date?: string | null
+          id?: string
+          installment_count?: number
+          invoice_url?: string | null
+          last_status_check_at?: string | null
+          paid_at?: string | null
+          partner_name?: string | null
+          status?: string
+          status_token?: string
+          total_amount: number
+          updated_at?: string
+          voucher_used?: boolean
+        }
+        Update: {
+          asaas_customer_id?: string | null
+          asaas_installment_id?: string | null
+          asaas_payment_id?: string | null
+          bank_slip_url?: string | null
+          billing_type?: string
+          created_at?: string
+          customer_cpf_cnpj?: string
+          customer_email?: string
+          customer_mobile_phone?: string
+          customer_name?: string
+          due_date?: string | null
+          id?: string
+          installment_count?: number
+          invoice_url?: string | null
+          last_status_check_at?: string | null
+          paid_at?: string | null
+          partner_name?: string | null
+          status?: string
+          status_token?: string
+          total_amount?: number
+          updated_at?: string
+          voucher_used?: boolean
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      process_asaas_order_event: {
+        Args: {
+          p_event_id: string
+          p_installment_id: string
+          p_order_id: string
+          p_original_value: number
+          p_payment_id: string
+          p_payment_status: string
+          p_value: number
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

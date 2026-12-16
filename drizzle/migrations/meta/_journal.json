@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797383356150,
+      "tag": "0000_create_course_payment_orders",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797383440228,
+      "tag": "0001_normalize_asaas_installment_confirmation",
+      "breakpoints": true
+    }
+  ]
 }
