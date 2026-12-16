@@ -209,6 +209,46 @@ function Hero() {
       alt: "Casal dançando sertanejo na Escola de Dança Augusto Bogo",
       objectPosition: "object-top",
     },
+    {
+      src: "/images/hero-1.jpg",
+      alt: "Turma dançando a dois na Escola de Dança Augusto Bogo",
+      objectPosition: "object-center",
+    },
+    {
+      src: "/images/hero-2.jpg",
+      alt: "Casais praticando no salão da Escola de Dança Augusto Bogo",
+      objectPosition: "object-center",
+    },
+    {
+      src: "/images/hero-3.jpg",
+      alt: "Alunos sorrindo reunidos na Escola de Dança Augusto Bogo",
+      objectPosition: "object-center",
+    },
+    {
+      src: "/images/hero-4.jpg",
+      alt: "Aula em grupo no salão da Escola de Dança Augusto Bogo",
+      objectPosition: "object-center",
+    },
+    {
+      src: "/images/hero-5.jpg",
+      alt: "Turma celebrando após a aula na Escola de Dança Augusto Bogo",
+      objectPosition: "object-center",
+    },
+    {
+      src: "/images/hero-6.jpg",
+      alt: "Casais dançando em frente ao logo da Escola de Dança Augusto Bogo",
+      objectPosition: "object-center",
+    },
+    {
+      src: "/images/hero-7.jpg",
+      alt: "Alunos dançando com alegria na Escola de Dança Augusto Bogo",
+      objectPosition: "object-center",
+    },
+    {
+      src: "/images/hero-8.jpg",
+      alt: "Roda de alunos com professor na Escola de Dança Augusto Bogo",
+      objectPosition: "object-center",
+    },
   ];
 
   useEffect(() => {
@@ -217,7 +257,7 @@ function Hero() {
 
     const timer = window.setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 4500);
+    }, 2000);
 
     return () => window.clearInterval(timer);
   }, [heroSlides.length]);
@@ -251,7 +291,10 @@ function Hero() {
             </div>
           </div>
           <figure className="hero-image-enter relative mx-auto w-full max-w-xl">
-            <div className="relative aspect-[5/6] overflow-hidden rounded-2xl border border-border">
+            <div
+              onClick={() => setActiveSlide((prev) => (prev + 1) % heroSlides.length)}
+              className="relative aspect-[4/3] cursor-pointer overflow-hidden rounded-2xl border border-border sm:aspect-[5/6]"
+            >
               {heroSlides.map((slide, index) => (
                 <img
                   key={slide.src}
@@ -261,7 +304,7 @@ function Hero() {
                   width={1024}
                   height={1536}
                   className={cn(
-                    "absolute inset-0 size-full object-cover transition-opacity duration-1000 ease-in-out",
+                    "absolute inset-0 size-full object-cover transition-opacity duration-500 ease-in-out",
                     slide.objectPosition,
                     activeSlide === index ? "opacity-100" : "opacity-0",
                   )}
@@ -272,10 +315,10 @@ function Hero() {
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
               />
             </div>
-            <figcaption className="mt-5 flex items-center justify-between gap-5 border-b border-border pb-5">
+            <figcaption className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
               <p className="text-sm text-muted-foreground">Um novo ritmo. Uma boa lembrança.</p>
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5" aria-label="Alternar foto inicial">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-1" aria-label="Alternar foto inicial">
                   {heroSlides.map((slide, index) => (
                     <button
                       key={slide.src}
@@ -285,7 +328,7 @@ function Hero() {
                       onClick={() => setActiveSlide(index)}
                       className={cn(
                         "h-1.5 cursor-pointer rounded-full transition-all",
-                        activeSlide === index ? "w-5 bg-ink" : "w-1.5 bg-ink/25 hover:bg-ink/50",
+                        activeSlide === index ? "w-4 bg-ink" : "w-1.5 bg-ink/25 hover:bg-ink/50",
                       )}
                     />
                   ))}
@@ -1026,18 +1069,29 @@ function FinalCta({ onOpenLegal }: { onOpenLegal: (type: "privacy" | "terms") =>
     <>
       <section className="bg-surface py-16 sm:py-20">
         <div className="page-shell">
-          <div className="relative overflow-hidden rounded-sm border border-ink/10 bg-card px-6 py-12 text-ink sm:px-12 sm:py-16 lg:px-16">
-            <div className="relative z-10 max-w-3xl">
-              <p className="eyebrow">SEU PRÓXIMO PASSO COMEÇA AQUI</p>
-              <h2 className="section-title mt-5">O verão passa.<br />A dança fica.</h2>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
-                Escolha seu ritmo e transforme os dias de férias em uma experiência para levar para todas as pistas.
-              </p>
-              <Button asChild variant="primary" size="lg" className="mt-8">
-                <a href="#cursos">Escolher meu curso <ArrowRight className="size-5" /></a>
-              </Button>
+          <div className="relative overflow-hidden rounded-2xl border border-border bg-card px-6 py-10 text-ink sm:px-12 sm:py-14 lg:px-14">
+            <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+              <div className="relative z-10">
+                <p className="eyebrow">SEU PRÓXIMO PASSO COMEÇA AQUI</p>
+                <h2 className="section-title mt-5">O verão passa.<br />A dança fica.</h2>
+                <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
+                  Escolha seu ritmo e transforme os dias de férias em uma experiência para levar para todas as pistas.
+                </p>
+                <Button asChild variant="primary" size="lg" className="mt-8 min-h-12">
+                  <a href="#cursos">Escolher meu curso <ArrowRight className="size-5" /></a>
+                </Button>
+              </div>
+              <figure className="overflow-hidden rounded-2xl border border-border">
+                <div className="aspect-[16/10] overflow-hidden">
+                  <img
+                    src="/images/fachada-escola.jpg"
+                    alt="Fachada iluminada da Escola de Dança Augusto Bogo em Londrina"
+                    loading="lazy"
+                    className="size-full object-cover object-center"
+                  />
+                </div>
+              </figure>
             </div>
-
           </div>
         </div>
       </section>
