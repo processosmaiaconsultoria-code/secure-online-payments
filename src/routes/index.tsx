@@ -289,26 +289,36 @@ function Hero() {
           <figure className="hero-image-enter relative mx-auto w-full max-w-xl">
             <div
               onClick={() => setActiveSlide((prev) => (prev + 1) % heroSlides.length)}
-              className="relative aspect-[4/5] cursor-pointer overflow-hidden rounded-2xl border border-border bg-[#141118] sm:aspect-[5/6]"
+              className="relative aspect-[4/5] cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface sm:aspect-[5/6]"
             >
               {heroSlides.map((slide, index) => (
-                <img
+                <div
                   key={slide.src}
-                  src={slide.src}
-                  alt={slide.alt}
-                  fetchPriority={index === 0 ? "high" : "auto"}
-                  width={1024}
-                  height={1536}
                   className={cn(
-                    "absolute inset-0 size-full object-contain transition-opacity ease-in-out",
+                    "absolute inset-0 size-full transition-opacity ease-in-out",
                     reducedMotion ? "duration-0" : "duration-500",
-                    activeSlide === index ? "opacity-100" : "opacity-0",
+                    activeSlide === index ? "z-10 opacity-100" : "z-0 opacity-0",
                   )}
-                />
+                >
+                  <img
+                    src={slide.src}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 size-full scale-110 object-cover blur-2xl brightness-90"
+                  />
+                  <img
+                    src={slide.src}
+                    alt={slide.alt}
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                    width={1024}
+                    height={1536}
+                    className="relative z-10 size-full object-contain"
+                  />
+                </div>
               ))}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent"
+                className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-black/25 via-transparent to-transparent"
               />
             </div>
             <figcaption className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
