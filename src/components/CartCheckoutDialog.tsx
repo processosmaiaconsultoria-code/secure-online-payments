@@ -157,9 +157,11 @@ export function CartCheckoutDialog({
     try {
       const result = await createAsaasCheckout({
         data: {
+          orderId: crypto.randomUUID(),
           items: items.map((item) => ({ courseId: item.courseId, size: item.size })),
           voucher,
           billingType,
+          installmentCount: 1,
           customer: {
             name: name.trim(),
             email: email.trim(),
@@ -191,7 +193,12 @@ export function CartCheckoutDialog({
     if (!checkoutResult) return;
     if (!silent) setIsCheckingStatus(true);
     try {
-      const res = await getAsaasPaymentStatus({ data: { paymentId: checkoutResult.paymentId } });
+      const res = await getAsaasPaymentStatus({
+        data: {
+          orderId: checkoutResult.orderId,
+          statusToken: checkoutResult.statusToken,
+        },
+      });
       setPaymentStatusLabel(res.status);
       if (res.confirmed) {
         setPaymentConfirmed(true);

@@ -235,10 +235,10 @@ export const createAsaasCheckout = createServerFn({ method: "POST" })
       };
 
       if (data.billingType === "CREDIT_CARD" && data.installmentCount > 1) {
-        chargeBody.totalValue = summary.total;
-        chargeBody.installmentCount = data.installmentCount;
+        chargeBody["totalValue"] = summary.total;
+        chargeBody["installmentCount"] = data.installmentCount;
       } else {
-        chargeBody.value = summary.total;
+        chargeBody["value"] = summary.total;
       }
 
       payment = await asaasRequest<AsaasPayment>("payments", { method: "POST", body: chargeBody });

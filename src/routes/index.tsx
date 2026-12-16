@@ -190,11 +190,6 @@ function Hero() {
   const [activeSlide, setActiveSlide] = useState(0);
   const heroSlides = [
     {
-      src: heroAsset.url,
-      alt: "Casal dançando em um salão iluminado",
-      objectPosition: "object-center",
-    },
-    {
       src: "/images/tango-hero.jpg",
       alt: "Casal dançando tango na Escola de Dança Augusto Bogo",
       objectPosition: "object-top",
