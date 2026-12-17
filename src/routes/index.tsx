@@ -432,9 +432,10 @@ function CourseCard({
 
   return (
     <article
+      id={`curso-${course.id}`}
       onMouseMove={(e) => applyEditorialTilt(e, 2.5)}
       onMouseLeave={resetEditorialTilt}
-      className="course-card group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
+      className="course-card group flex h-full scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
     >
       <div className="bg-gradient-to-br from-course to-course-strong px-6 py-5 text-course-foreground">
         <div className="flex items-center justify-between gap-2">
@@ -483,7 +484,6 @@ function CourseCard({
               </span>
             )}
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">Aluno regular: <strong className="font-semibold text-foreground">{formatCurrency(course.regularPrice)}</strong> com voucher</p>
           <div className="mt-2.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <span>
               Casal (2 pessoas):{" "}
@@ -495,7 +495,6 @@ function CourseCard({
               </span>
             )}
           </div>
-          <p className="mt-2 text-xs leading-5 text-muted-foreground">Casal regular: {formatCurrency(course.regularCouplePrice)} com voucher</p>
         </div>
         {inCart ? (
           <Button
@@ -731,15 +730,39 @@ function Calendar() {
                     ? "bg-ink text-on-ink"
                     : "bg-course text-course-foreground";
 
+              const scrollToCourse = () => {
+                void navigate({
+                  search: (previous) => ({ ...previous, semana: undefined, objetivo: undefined }),
+                  resetScroll: false,
+                });
+                window.setTimeout(() => {
+                  const target = document.getElementById(`curso-${course.id}`);
+                  target?.scrollIntoView({ behavior: "smooth", block: "center" });
+                }, 60);
+              };
+
               return (
-                <div key={`${calendarCourse.time}-${calendarCourse.name}`} className={cn("rounded-2xl border p-5", timeStyle)}>
-                  <span className={cn("inline-flex rounded-full px-3 py-1 text-xs font-bold", timeBadge)}>
-                    {calendarCourse.time}
-                  </span>
+                <button
+                  key={`${calendarCourse.time}-${calendarCourse.name}`}
+                  type="button"
+                  onClick={scrollToCourse}
+                  className={cn(
+                    "group min-h-11 cursor-pointer rounded-2xl border p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-md",
+                    timeStyle,
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={cn("inline-flex rounded-full px-3 py-1 text-xs font-bold", timeBadge)}>
+                      {calendarCourse.time}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors group-hover:text-foreground">
+                      Ver curso
+                      <ArrowUpRight className="size-3.5" />
+                    </span>
+                  </div>
                   <p className="mt-3 text-base font-semibold text-foreground">{calendarCourse.name}</p>
                   <p className="mt-2 text-xs text-muted-foreground">{course.meetings} encontros · {formatCurrency(course.price)}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Aluno regular: {formatCurrency(course.regularPrice)} com voucher</p>
-                </div>
+                </button>
               );
             })}
           </div>
