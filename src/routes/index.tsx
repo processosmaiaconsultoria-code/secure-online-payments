@@ -483,6 +483,7 @@ function CourseCard({
               </span>
             )}
           </div>
+          <p className="mt-2 text-sm text-muted-foreground">Aluno regular: <strong className="font-semibold text-foreground">{formatCurrency(course.regularPrice)}</strong> com voucher</p>
           <div className="mt-2.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <span>
               Casal (2 pessoas):{" "}
@@ -494,6 +495,7 @@ function CourseCard({
               </span>
             )}
           </div>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">Casal regular: {formatCurrency(course.regularCouplePrice)} com voucher</p>
         </div>
         {inCart ? (
           <Button
@@ -736,6 +738,7 @@ function Calendar() {
                   </span>
                   <p className="mt-3 text-base font-semibold text-foreground">{calendarCourse.name}</p>
                   <p className="mt-2 text-xs text-muted-foreground">{course.meetings} encontros · {formatCurrency(course.price)}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Aluno regular: {formatCurrency(course.regularPrice)} com voucher</p>
                 </div>
               );
             })}
@@ -775,7 +778,7 @@ function HowItWorks() {
     {
       number: "02",
       title: "Pague online",
-      text: "Use Pix ou cartão no checkout seguro. A aprovação confirma sua vaga na hora, sem precisar enviar comprovante.",
+      text: "Use Pix, boleto ou cartão em até 3x no checkout seguro. A confirmação do pagamento reserva sua vaga, sem envio de comprovante.",
       icon: CreditCard,
     },
     {

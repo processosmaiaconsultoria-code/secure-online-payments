@@ -255,6 +255,10 @@ export const regularSchedule = [
 
 export const faqs = [
   {
+    question: "Como funciona o voucher para alunos regulares?",
+    answer: "Informe o código fornecido pela escola no carrinho. Em Sertanejo/Forró, o valor com voucher é R$ 149,00 individual ou R$ 259,00 por casal. Nos demais cursos, é R$ 99,00 individual ou R$ 159,00 por casal. O benefício é exclusivo para alunos regulares.",
+  },
+  {
     question: "Preciso levar um par?",
     answer:
       "Não. Você pode se inscrever sozinho ou sozinha. As atividades são conduzidas para que todos participem e aprendam, sem depender de levar um acompanhante.",
@@ -293,7 +297,7 @@ export const faqs = [
   {
     question: "Quais formas de pagamento são aceitas?",
     answer:
-      "Você pode pagar via Pix, cartão de crédito, cartão de débito ou boleto bancário diretamente no checkout online. No cartão de crédito, há opção de parcelamento conforme os juros do cartão.",
+      "Você pode pagar via Pix, boleto bancário ou cartão de crédito em até 3 vezes no checkout online. O cartão é informado somente na página segura do Asaas.",
   },
   {
     question: "Em caso de dúvidas ou suporte, como posso falar com a escola?",

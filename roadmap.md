@@ -2,8 +2,8 @@
 
 - [x] Criar a landing page profissional dos Cursos de Férias 2027 com a identidade Augusto Bogo.
 - [x] Exibir os cursos, filtros, calendário, autoatendimento, FAQ e localização sem inventar preço, endereço ou disponibilidade.
-- [ ] Ativar Stripe e integrar o checkout — aguardando autorização para ativar os pagamentos.
-- [ ] Incluir o endereço completo — aguardando o endereço da escola.
+- [x] Substituir a alternativa Stripe pela integração Asaas escolhida pelo usuário.
+- [x] Incluir o endereço completo da escola.
 - [x] Conferir navegação, janela de inscrição, visual e metadados no navegador.
 
 - [x] Aplicar a direção editorial quente, movimento sutil, filtros por objetivo e conferir acessibilidade de movimento no navegador.
@@ -17,6 +17,8 @@
 
 - [x] Refinar tipografia, proporções e apresentação sóbria; conferir computador e celular sem alterar regras comerciais.
 
-- [ ] Aplicar a segunda tabela de preços, os dois cursos de Sertanejo/Forró com oito encontros e o voucher FERIASCOMBOGO; validar sem ativar cobranças.
+- [x] Aplicar a segunda tabela de preços, os dois cursos de Sertanejo/Forró com oito encontros e o voucher FERIASCOMBOGO; validar sem criar cobranças.
 
-- [ ] Conectar Asaas e configurar pagamento por Pix, boleto e cartão parcelado em até 3 vezes, com confirmação segura e sem cobrança de teste pelo agente.
+- [x] Conectar Asaas e configurar pagamento por Pix, boleto e cartão parcelado em até 3 vezes, com pedidos protegidos e sem cobrança de teste pelo agente.
+- [ ] Cadastrar uma chave Pix no Asaas — aguardando ação do usuário na conta.
+- [ ] Publicar esta versão e depois ativar o webhook e a reconciliação diária — aguardando a publicação.

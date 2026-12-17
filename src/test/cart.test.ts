@@ -7,12 +7,17 @@ import {
   formatCpfCnpj,
   formatPhoneBR,
   isValidCpfCnpj,
+  MAX_CREDIT_CARD_INSTALLMENTS,
   removeCourseFromCart,
   updateCartItemSize,
   type CartItem,
 } from "@/lib/cart";
 
 describe("Carrinho e validação de checkout", () => {
+  it("limita o parcelamento do cartão a três vezes", () => {
+    expect(MAX_CREDIT_CARD_INSTALLMENTS).toBe(3);
+  });
+
   it("adiciona múltiplos cursos ao carrinho sem duplicar o mesmo curso", () => {
     let cart = addCourseToCart([], "sertanejo-forro-semana-1", "individual");
     cart = addCourseToCart(cart, "bolero-semana-2", "couple");

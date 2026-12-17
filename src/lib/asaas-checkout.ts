@@ -154,6 +154,16 @@ export const createAsaasCheckout = createServerFn({ method: "POST" })
 
     if (orderLookupError) throw new Error("Não foi possível preparar o pedido. Tente novamente.");
 
+    const orderItems = summary.items.map((item) => ({
+      order_id: data.orderId,
+      course_id: item.course.id,
+      course_title: item.course.title,
+      enrollment_size: item.size,
+      meetings: item.course.meetings,
+      participant_count: item.size === "couple" ? 2 : 1,
+      unit_amount: item.unitPrice,
+    }));
+
     if (order) {
       const sameOrder =
         Number(order.total_amount) === summary.total &&
@@ -161,6 +171,16 @@ export const createAsaasCheckout = createServerFn({ method: "POST" })
         order.installment_count === data.installmentCount &&
         order.customer_cpf_cnpj === data.customer.cpfCnpj;
       if (!sameOrder) throw new Error("Os dados do pedido mudaram. Revise a inscrição e tente novamente.");
+
+      const { count, error: itemCountError } = await supabaseAdmin
+        .from("course_order_items")
+        .select("id", { count: "exact", head: true })
+        .eq("order_id", order.id);
+      if (itemCountError) throw new Error("Não foi possível verificar os cursos do pedido.");
+      if (count === 0) {
+        const { error: retryItemsError } = await supabaseAdmin.from("course_order_items").insert(orderItems);
+        if (retryItemsError) throw new Error("Não foi possível registrar os cursos do pedido. Tente novamente.");
+      }
     } else {
       const dueDate = getAsaasDueDate(data.billingType);
       const { data: insertedOrder, error: insertError } = await supabaseAdmin
@@ -187,17 +207,7 @@ export const createAsaasCheckout = createServerFn({ method: "POST" })
       }
       order = insertedOrder;
 
-      const { error: itemsError } = await supabaseAdmin.from("course_order_items").insert(
-        summary.items.map((item) => ({
-          order_id: data.orderId,
-          course_id: item.course.id,
-          course_title: item.course.title,
-          enrollment_size: item.size,
-          meetings: item.course.meetings,
-          participant_count: item.size === "couple" ? 2 : 1,
-          unit_amount: item.unitPrice,
-        })),
-      );
+      const { error: itemsError } = await supabaseAdmin.from("course_order_items").insert(orderItems);
       if (itemsError) throw new Error("Não foi possível registrar os cursos do pedido. Tente novamente.");
     }
 

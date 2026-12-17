@@ -14,6 +14,7 @@ import {
   RefreshCw,
   ShieldCheck,
   ShoppingBag,
+  TicketPercent,
   Trash2,
   UserCheck,
   X,
@@ -28,6 +29,7 @@ import {
   formatPhoneBR,
   isValidCpfCnpj,
   digitsOnly,
+  MAX_CREDIT_CARD_INSTALLMENTS,
   type CartItem,
 } from "@/lib/cart";
 import { cn } from "@/lib/utils";
@@ -83,6 +85,8 @@ export function CartCheckoutDialog({
   const [customerError, setCustomerError] = useState("");
 
   const [billingType, setBillingType] = useState<AsaasBillingType>("PIX");
+  const [installmentCount, setInstallmentCount] = useState(1);
+  const [orderId, setOrderId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
@@ -90,9 +94,10 @@ export function CartCheckoutDialog({
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [paymentStatusLabel, setPaymentStatusLabel] = useState("");
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
+  const [pollCount, setPollCount] = useState(0);
   const [pixCopied, setPixCopied] = useState(false);
 
-  const summary = calculateCartSummary(items, "");
+  const summary = calculateCartSummary(items, voucher);
 
   useEffect(() => {
     if (!open) {
@@ -107,17 +112,21 @@ export function CartCheckoutDialog({
     }
   }, [open, paymentConfirmed]);
 
-  // Poll Asaas payment status while waiting on Pix result
   useEffect(() => {
-    if (!open || step !== "result" || !checkoutResult || paymentConfirmed) return;
+    if (step !== "result") setOrderId(null);
+  }, [step, items, voucher, billingType, installmentCount, name, email, mobilePhone, cpfCnpj, partnerName]);
+
+  useEffect(() => {
+    if (!open || step !== "result" || !checkoutResult || paymentConfirmed || pollCount >= 15) return;
 
     const interval = window.setInterval(() => {
       void handleCheckPaymentStatus(true);
-    }, 6000);
+      setPollCount((count) => count + 1);
+    }, 20_000);
 
     return () => window.clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, step, checkoutResult?.paymentId, paymentConfirmed]);
+  }, [open, step, checkoutResult?.orderId, paymentConfirmed, pollCount]);
 
   function validateCustomerStep(): boolean {
     if (name.trim().length < 3) {
@@ -155,13 +164,15 @@ export function CartCheckoutDialog({
     setSubmitError("");
 
     try {
+      const currentOrderId = orderId ?? window.crypto.randomUUID();
+      setOrderId(currentOrderId);
       const result = await createAsaasCheckout({
         data: {
-          orderId: crypto.randomUUID(),
+          orderId: currentOrderId,
           items: items.map((item) => ({ courseId: item.courseId, size: item.size })),
           voucher,
           billingType,
-          installmentCount: 1,
+          installmentCount,
           customer: {
             name: name.trim(),
             email: email.trim(),
@@ -173,6 +184,7 @@ export function CartCheckoutDialog({
       });
 
       setCheckoutResult(result);
+      setPollCount(0);
       setPaymentStatusLabel(result.status);
       setPaymentConfirmed(
         result.status === "RECEIVED" ||
@@ -380,8 +392,34 @@ export function CartCheckoutDialog({
                     ))}
                   </ul>
 
+                  <div className="mt-5 rounded-sm border border-ink/10 bg-surface p-4">
+                    <label htmlFor="cart-voucher" className="flex items-center gap-2 text-sm font-semibold text-ink">
+                      <TicketPercent className="size-4 text-course" />Voucher para alunos regulares
+                    </label>
+                    <input
+                      id="cart-voucher"
+                      value={voucher}
+                      onChange={(event) => onVoucherChange(event.target.value)}
+                      autoComplete="off"
+                      spellCheck={false}
+                      placeholder="Digite o código fornecido pela escola"
+                      className="mt-2 min-h-11 w-full rounded-sm border border-ink/15 bg-card px-3 text-sm uppercase outline-none placeholder:normal-case placeholder:text-muted-foreground focus:border-course"
+                    />
+                    {voucher.trim() && (
+                      <p className={cn("mt-2 text-xs", summary.hasVoucher ? "text-course" : "text-destructive")} role="status">
+                        {summary.hasVoucher ? "Voucher aplicado ao resumo." : "Voucher não reconhecido. Confira o código."}
+                      </p>
+                    )}
+                  </div>
+
                   <div className="mt-5 border-t border-ink/10 pt-4 text-sm">
-                    <div className="flex items-baseline justify-between">
+                    {summary.discount > 0 && (
+                      <>
+                        <div className="flex justify-between text-muted-foreground"><span>Subtotal</span><span>{formatCurrency(summary.subtotal)}</span></div>
+                        <div className="mt-1 flex justify-between text-course"><span>Desconto do voucher</span><span>− {formatCurrency(summary.discount)}</span></div>
+                      </>
+                    )}
+                    <div className="mt-2 flex items-baseline justify-between">
                       <span className="font-semibold text-ink">Total ({summary.count} {summary.count === 1 ? "curso" : "cursos"})</span>
                       <span className="text-2xl font-semibold text-ink">{formatCurrency(summary.total)}</span>
                     </div>
@@ -558,7 +596,7 @@ export function CartCheckoutDialog({
                   {
                     id: "CREDIT_CARD" as const,
                     title: "Cartão de Crédito",
-                    subtitle: "Ambiente seguro Asaas",
+                    subtitle: "Em até 3x no ambiente seguro Asaas",
                     icon: CreditCard,
                   },
                   {
@@ -574,7 +612,10 @@ export function CartCheckoutDialog({
                     <button
                       key={option.id}
                       type="button"
-                      onClick={() => setBillingType(option.id)}
+                      onClick={() => {
+                        setBillingType(option.id);
+                        if (option.id !== "CREDIT_CARD") setInstallmentCount(1);
+                      }}
                       className={cn(
                         "cursor-pointer rounded-sm border p-4 text-left transition-colors",
                         selected
@@ -589,6 +630,25 @@ export function CartCheckoutDialog({
                   );
                 })}
               </div>
+
+              {billingType === "CREDIT_CARD" && (
+                <div className="rounded-sm border border-ink/10 bg-card p-4">
+                  <label htmlFor="credit-installments" className="text-sm font-semibold text-ink">Parcelamento</label>
+                  <select
+                    id="credit-installments"
+                    value={installmentCount}
+                    onChange={(event) => setInstallmentCount(Number(event.target.value))}
+                    className="mt-2 min-h-11 w-full rounded-sm border border-ink/15 bg-background px-3 text-sm outline-none focus:border-course"
+                  >
+                    {Array.from({ length: MAX_CREDIT_CARD_INSTALLMENTS }, (_, index) => index + 1).map((count) => (
+                      <option key={count} value={count}>
+                        {count === 1 ? `À vista · ${formatCurrency(summary.total)}` : `${count}x de ${formatCurrency(summary.total / count)} · total ${formatCurrency(summary.total)}`}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Parcelamento do valor total, sujeito à aprovação do cartão pela operadora.</p>
+                </div>
+              )}
 
               <div className="rounded-sm border border-ink/10 bg-surface p-4">
                 <p className="text-xs font-bold tracking-wide text-muted-foreground">RESUMO DO PEDIDO</p>
@@ -605,8 +665,11 @@ export function CartCheckoutDialog({
                     </li>
                   ))}
                 </ul>
+                {summary.discount > 0 && (
+                  <div className="mt-3 flex justify-between border-t border-ink/10 pt-3 text-sm text-course"><span>Desconto do voucher</span><span>− {formatCurrency(summary.discount)}</span></div>
+                )}
                 <div className="mt-3 flex items-baseline justify-between border-t border-ink/10 pt-3">
-                  <span className="text-sm font-semibold text-ink">Total a pagar</span>
+                  <span className="text-sm font-semibold text-ink">Total a pagar{billingType === "CREDIT_CARD" && installmentCount > 1 ? ` em ${installmentCount}x` : ""}</span>
                   <span className="text-2xl font-semibold text-ink">{formatCurrency(summary.total)}</span>
                 </div>
               </div>
@@ -660,8 +723,7 @@ export function CartCheckoutDialog({
                     <strong>{formatCurrency(checkoutResult.totalAmount)}</strong>.
                   </p>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    Enviamos os detalhes para <strong>{email}</strong>. No dia da aula, chegue 15 minutos antes: o
-                    professor abre a sala.
+                    Guarde a referência deste pedido. No dia da aula, chegue 15 minutos antes: o professor abre a sala.
                   </p>
                   <Dialog.Close asChild>
                     <Button variant="dark" className="mt-6 w-full sm:w-auto">
@@ -702,6 +764,17 @@ export function CartCheckoutDialog({
                           Já paguei — verificar
                         </Button>
                       </div>
+                    </div>
+                  )}
+
+                  {checkoutResult.billingType === "PIX" && !checkoutResult.pixQrCode && checkoutResult.invoiceUrl && (
+                    <div className="rounded-sm border border-ink/10 bg-surface p-5 text-center">
+                      <QrCode className="mx-auto size-8 text-course" />
+                      <p className="mt-3 text-sm font-semibold text-ink">Abra a fatura segura para obter o Pix</p>
+                      <p className="mt-2 text-sm text-muted-foreground">O QR Code não pôde ser exibido aqui. Você pode concluir o mesmo pagamento na página do Asaas.</p>
+                      <Button asChild variant="dark" className="mt-4">
+                        <a href={checkoutResult.invoiceUrl} target="_blank" rel="noreferrer">Abrir fatura Pix <ExternalLink className="size-4" /></a>
+                      </Button>
                     </div>
                   )}
 

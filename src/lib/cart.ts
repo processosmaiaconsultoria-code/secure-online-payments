@@ -19,7 +19,7 @@ export type ResolvedCartItem = {
 };
 
 export const CART_STORAGE_KEY = "bogo_vacation_cart_v1";
-export const MAX_CREDIT_CARD_INSTALLMENTS = 6;
+export const MAX_CREDIT_CARD_INSTALLMENTS = 3;
 
 export function resolveCartItems(items: CartItem[], voucher = ""): ResolvedCartItem[] {
   const courseMap = new Map(courses.map((course) => [course.id, course]));
