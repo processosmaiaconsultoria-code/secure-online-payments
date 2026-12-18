@@ -22,3 +22,5 @@
 - [x] Conectar Asaas e configurar pagamento por Pix, boleto e cartão parcelado em até 3 vezes, com pedidos protegidos e sem cobrança de teste pelo agente.
 - [ ] Cadastrar uma chave Pix no Asaas — aguardando ação do usuário na conta.
 - [ ] Publicar esta versão e depois ativar o webhook e a reconciliação diária — aguardando a publicação.
+
+- [ ] Enviar dados do inscrito e comprovante de pagamento à escola (augustoabogo@gmail.com) e comprovante de inscrição ao aluno após confirmação — aguardando configuração de domínio remetente próprio.
